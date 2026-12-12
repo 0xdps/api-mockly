@@ -1,4 +1,4 @@
-# API-Mockly Test Summary
+# API-LeMock Test Summary
 
 **Last Updated:** December 11, 2025  
 **Test Framework:** Go's built-in `testing` package  
@@ -22,7 +22,7 @@
 
 ## Overview
 
-API-Mockly uses a comprehensive testing strategy that covers:
+API-LeMock uses a comprehensive testing strategy that covers:
 - **Cache operations** (local and Redis-backed)
 - **HTTP request handling** (CRUD operations)
 - **Data filtering and querying**
@@ -413,7 +413,7 @@ registry.LoadEmbeddedSchemas()  // Uses embedded files
 ### 4. External API Calls
 
 **What We Skip:**
-- None - API-Mockly doesn't call external APIs
+- None - API-LeMock doesn't call external APIs
 
 ### 5. Authentication/Authorization
 

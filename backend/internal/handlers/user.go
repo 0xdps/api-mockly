@@ -1,9 +1,14 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
+	"log"
 	"net/http"
+	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/0xdps/api-mock/go/internal/auth"
 	"github.com/0xdps/api-mock/go/internal/schema"
@@ -11,80 +16,35 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-// UserHandlers implements all user-facing management routes.
+type TemplateStore interface {
+	Create(context.Context, *store.Template) (*store.Template, error)
+	ListByUser(context.Context, string) ([]store.Template, error)
+	GetByID(context.Context, string) (*store.Template, error)
+	Update(context.Context, string, string, map[string]any) (*store.Template, error)
+	Delete(context.Context, string, string) error
+	ListPublic(context.Context, int, int) ([]store.Template, error)
+	CountPublic(context.Context) (int, error)
+	GetPublicByID(context.Context, string) (*store.Template, error)
+}
+
+type KeyManagementStore interface {
+	CreatePersonalKey(context.Context, string, string) (*store.APIKey, string, error)
+	CreateAccessKey(context.Context, string) (*store.APIKey, string, error)
+	ListByUser(context.Context, string) ([]store.APIKey, error)
+	GetAccessKeyInfo(context.Context, string) (*store.APIKey, error)
+	Revoke(context.Context, string, string) error
+}
+
+// UserHandlers implements template and API key management.
 type UserHandlers struct {
-	users     *store.Users
-	templates *store.Templates
-	apikeys   *store.APIKeys
+	templates TemplateStore
+	apikeys   KeyManagementStore
 	registry  *schema.Registry
+	builtins  *BuiltinTemplates
 }
 
-// NewUserHandlers creates a UserHandlers.
-func NewUserHandlers(
-	users *store.Users,
-	templates *store.Templates,
-	apikeys *store.APIKeys,
-	registry *schema.Registry,
-) *UserHandlers {
-	return &UserHandlers{
-		users:     users,
-		templates: templates,
-		apikeys:   apikeys,
-		registry:  registry,
-	}
-}
-
-// ── Auth sync ─────────────────────────────────────────────────────────────────
-
-// SyncUser upserts the nube-auth user into MesaHub and auto-creates their
-// access key on first login.
-//
-//	POST /auth/sync
-func (h *UserHandlers) SyncUser(w http.ResponseWriter, r *http.Request) {
-	nubeUser := auth.GetNubeUser(r.Context())
-	if nubeUser == nil {
-		respondJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthenticated"})
-		return
-	}
-
-	user, created, err := h.users.GetOrCreate(nubeUser.ID, nubeUser.Email, nubeUser.Name)
-	if err != nil {
-		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to sync user"})
-		return
-	}
-
-	resp := map[string]any{"user": user, "created": created}
-
-	// Auto-create access key for brand-new users
-	if created {
-		_, rawKey, err := h.apikeys.CreateAccessKey(nubeUser.ID)
-		if err == nil {
-			resp["access_key"] = rawKey // shown once
-		}
-	}
-
-	respondJSON(w, http.StatusOK, resp)
-}
-
-// ── Me ────────────────────────────────────────────────────────────────────────
-
-// GetMe returns the current user's profile.
-//
-//	GET /me
-func (h *UserHandlers) GetMe(w http.ResponseWriter, r *http.Request) {
-	nubeUser := auth.GetNubeUser(r.Context())
-	if nubeUser == nil {
-		respondJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthenticated"})
-		return
-	}
-
-	user, err := h.users.Get(nubeUser.ID)
-	if err != nil || user == nil {
-		respondJSON(w, http.StatusNotFound, map[string]string{"error": "user not found — call POST /auth/sync first"})
-		return
-	}
-
-	respondJSON(w, http.StatusOK, user)
+func NewUserHandlers(templates TemplateStore, apikeys KeyManagementStore, registry *schema.Registry, builtins *BuiltinTemplates) *UserHandlers {
+	return &UserHandlers{templates: templates, apikeys: apikeys, registry: registry, builtins: builtins}
 }
 
 // ── Templates ─────────────────────────────────────────────────────────────────
@@ -94,7 +54,7 @@ func (h *UserHandlers) GetMe(w http.ResponseWriter, r *http.Request) {
 //	GET /me/templates
 func (h *UserHandlers) ListTemplates(w http.ResponseWriter, r *http.Request) {
 	nubeUser := auth.GetNubeUser(r.Context())
-	tmpls, err := h.templates.ListByUser(nubeUser.ID)
+	tmpls, err := h.templates.ListByUser(r.Context(), nubeUser.ID)
 	if err != nil {
 		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to list templates"})
 		return
@@ -108,20 +68,6 @@ func (h *UserHandlers) ListTemplates(w http.ResponseWriter, r *http.Request) {
 func (h *UserHandlers) CreateTemplate(w http.ResponseWriter, r *http.Request) {
 	nubeUser := auth.GetNubeUser(r.Context())
 
-	// Enforce per-user template limit
-	count, err := h.templates.CountByUser(nubeUser.ID)
-	if err != nil {
-		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to count templates"})
-		return
-	}
-	if count >= store.FreeTierMaxTemplates {
-		respondJSON(w, http.StatusForbidden, map[string]any{
-			"error": "template limit reached",
-			"limit": store.FreeTierMaxTemplates,
-		})
-		return
-	}
-
 	var body struct {
 		Name        string `json:"name"`
 		Slug        string `json:"slug"`
@@ -131,39 +77,39 @@ func (h *UserHandlers) CreateTemplate(w http.ResponseWriter, r *http.Request) {
 		BaseSchema  string `json:"base_schema"`
 		SchemaJSON  string `json:"schema_json"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 512<<10)).Decode(&body); err != nil {
 		respondJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON body"})
 		return
 	}
 
-	if strings.TrimSpace(body.Name) == "" {
-		respondJSON(w, http.StatusBadRequest, map[string]string{"error": "name is required"})
-		return
+	body.Name = strings.TrimSpace(body.Name)
+	if body.Visibility == "" {
+		body.Visibility = "private"
 	}
-	if strings.TrimSpace(body.Slug) == "" {
-		respondJSON(w, http.StatusBadRequest, map[string]string{"error": "slug is required"})
-		return
+	if body.Type == "" {
+		body.Type = "custom"
 	}
-	if strings.TrimSpace(body.SchemaJSON) == "" {
-		respondJSON(w, http.StatusBadRequest, map[string]string{"error": "schema_json is required"})
-		return
-	}
-
-	// Validate that schema_json is valid JSON
-	if !json.Valid([]byte(body.SchemaJSON)) {
-		respondJSON(w, http.StatusBadRequest, map[string]string{"error": "schema_json is not valid JSON"})
-		return
-	}
-
-	// If forking a built-in, verify the base schema exists
-	if body.Type == "fork" && body.BaseSchema != "" {
-		if _, found := h.registry.Schemas[body.BaseSchema]; !found {
-			respondJSON(w, http.StatusBadRequest, map[string]string{"error": "base_schema not found in built-in schemas"})
+	if body.Type == "fork" {
+		raw, ok := h.registry.SchemasRaw[body.BaseSchema]
+		if !ok {
+			respondJSON(w, http.StatusBadRequest, map[string]string{"error": "a valid base_schema is required for a fork"})
 			return
 		}
+		if body.SchemaJSON == "" {
+			body.SchemaJSON = string(raw)
+		}
+	} else if body.Type != "custom" || body.BaseSchema != "" {
+		respondJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid template type or base_schema"})
+		return
+	}
+	if err := validateTemplateFields(map[string]any{
+		"name": body.Name, "slug": body.Slug, "visibility": body.Visibility, "schema_json": body.SchemaJSON,
+	}); err != nil {
+		respondJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
 	}
 
-	tmpl, err := h.templates.Create(&store.Template{
+	tmpl, err := h.templates.Create(r.Context(), &store.Template{
 		UserID:      nubeUser.ID,
 		Name:        body.Name,
 		Slug:        body.Slug,
@@ -174,7 +120,7 @@ func (h *UserHandlers) CreateTemplate(w http.ResponseWriter, r *http.Request) {
 		SchemaJSON:  body.SchemaJSON,
 	})
 	if err != nil {
-		respondJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		templateWriteError(w, err)
 		return
 	}
 
@@ -188,7 +134,7 @@ func (h *UserHandlers) GetTemplate(w http.ResponseWriter, r *http.Request) {
 	nubeUser := auth.GetNubeUser(r.Context())
 	id := chi.URLParam(r, "id")
 
-	tmpl, err := h.templates.GetByID(id)
+	tmpl, err := h.templates.GetByID(r.Context(), id)
 	if err != nil {
 		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "lookup failed"})
 		return
@@ -208,24 +154,22 @@ func (h *UserHandlers) UpdateTemplate(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 
 	var patch map[string]any
-	if err := json.NewDecoder(r.Body).Decode(&patch); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 512<<10)).Decode(&patch); err != nil {
 		respondJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON body"})
 		return
 	}
 
-	// Validate schema_json if provided
-	if raw, ok := patch["schema_json"].(string); ok {
-		if !json.Valid([]byte(raw)) {
-			respondJSON(w, http.StatusBadRequest, map[string]string{"error": "schema_json is not valid JSON"})
-			return
-		}
-	}
-
-	updated, err := h.templates.Update(id, nubeUser.ID, patch)
-	if err != nil {
+	if err := validateTemplateFields(patch); err != nil {
 		respondJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
+
+	updated, err := h.templates.Update(r.Context(), id, nubeUser.ID, patch)
+	if err != nil {
+		templateWriteError(w, err)
+		return
+	}
+
 	if updated == nil {
 		respondJSON(w, http.StatusNotFound, map[string]string{"error": "template not found"})
 		return
@@ -240,18 +184,12 @@ func (h *UserHandlers) DeleteTemplate(w http.ResponseWriter, r *http.Request) {
 	nubeUser := auth.GetNubeUser(r.Context())
 	id := chi.URLParam(r, "id")
 
-	// Confirm ownership before delete
-	tmpl, err := h.templates.GetByID(id)
-	if err != nil || tmpl == nil || tmpl.UserID != nubeUser.ID {
-		respondJSON(w, http.StatusNotFound, map[string]string{"error": "template not found"})
+	if err := h.templates.Delete(r.Context(), id, nubeUser.ID); err != nil {
+		templateWriteError(w, err)
 		return
 	}
 
-	if err := h.templates.Delete(id, nubeUser.ID); err != nil {
-		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "delete failed"})
-		return
-	}
-	w.WriteHeader(http.StatusNoContent)
+	respondJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 // ── API Keys ──────────────────────────────────────────────────────────────────
@@ -261,7 +199,7 @@ func (h *UserHandlers) DeleteTemplate(w http.ResponseWriter, r *http.Request) {
 //	GET /me/api-keys
 func (h *UserHandlers) ListAPIKeys(w http.ResponseWriter, r *http.Request) {
 	nubeUser := auth.GetNubeUser(r.Context())
-	keys, err := h.apikeys.ListByUser(nubeUser.ID)
+	keys, err := h.apikeys.ListByUser(r.Context(), nubeUser.ID)
 	if err != nil {
 		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to list keys"})
 		return
@@ -278,12 +216,12 @@ func (h *UserHandlers) CreateAPIKey(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Name string `json:"name"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || strings.TrimSpace(body.Name) == "" {
-		respondJSON(w, http.StatusBadRequest, map[string]string{"error": "name is required"})
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || !validName(body.Name) {
+		respondJSON(w, http.StatusBadRequest, map[string]string{"error": "name must be 1–120 characters"})
 		return
 	}
 
-	key, rawKey, err := h.apikeys.CreatePersonalKey(nubeUser.ID, body.Name)
+	key, rawKey, err := h.apikeys.CreatePersonalKey(r.Context(), nubeUser.ID, strings.TrimSpace(body.Name))
 	if err != nil {
 		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to create key"})
 		return
@@ -302,11 +240,16 @@ func (h *UserHandlers) RevokeAPIKey(w http.ResponseWriter, r *http.Request) {
 	nubeUser := auth.GetNubeUser(r.Context())
 	id := chi.URLParam(r, "id")
 
-	if err := h.apikeys.Revoke(id, nubeUser.ID); err != nil {
-		respondJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+	if err := h.apikeys.Revoke(r.Context(), id, nubeUser.ID); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			respondJSON(w, http.StatusNotFound, map[string]string{"error": "active key not found"})
+		} else {
+			log.Printf("revoke key: %v", err)
+			respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to revoke key"})
+		}
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	respondJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 // GetAccessKeyInfo returns the current user access key metadata (no raw key).
@@ -315,13 +258,13 @@ func (h *UserHandlers) RevokeAPIKey(w http.ResponseWriter, r *http.Request) {
 func (h *UserHandlers) GetAccessKeyInfo(w http.ResponseWriter, r *http.Request) {
 	nubeUser := auth.GetNubeUser(r.Context())
 
-	k, err := h.apikeys.GetAccessKeyInfo(nubeUser.ID)
+	k, err := h.apikeys.GetAccessKeyInfo(r.Context(), nubeUser.ID)
 	if err != nil {
 		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "lookup failed"})
 		return
 	}
 	if k == nil {
-		respondJSON(w, http.StatusNotFound, map[string]string{"error": "no active access key — call POST /auth/sync"})
+		respondJSON(w, http.StatusNotFound, map[string]string{"error": "no active access key"})
 		return
 	}
 	respondJSON(w, http.StatusOK, k)
@@ -333,7 +276,7 @@ func (h *UserHandlers) GetAccessKeyInfo(w http.ResponseWriter, r *http.Request) 
 func (h *UserHandlers) RegenerateAccessKey(w http.ResponseWriter, r *http.Request) {
 	nubeUser := auth.GetNubeUser(r.Context())
 
-	key, rawKey, err := h.apikeys.CreateAccessKey(nubeUser.ID)
+	key, rawKey, err := h.apikeys.CreateAccessKey(r.Context(), nubeUser.ID)
 	if err != nil {
 		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to regenerate key"})
 		return
@@ -353,16 +296,24 @@ func (h *UserHandlers) RegenerateAccessKey(w http.ResponseWriter, r *http.Reques
 func (h *UserHandlers) ListPublicTemplates(w http.ResponseWriter, r *http.Request) {
 	limit, offset := parseLimitOffset(r, 20, 100)
 
-	tmpls, err := h.templates.ListPublic(limit, offset)
+	builtins := h.builtins.page(limit, offset)
+	tmpls := builtins
+	if remaining := limit - len(builtins); remaining > 0 {
+		saved, err := h.templates.ListPublic(r.Context(), remaining, max(0, offset-h.builtins.count()))
+		if err != nil {
+			respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to list templates"})
+			return
+		}
+		tmpls = append(tmpls, saved...)
+	}
+	total, err := h.templates.CountPublic(r.Context())
 	if err != nil {
-		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to list templates"})
+		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to count templates"})
 		return
 	}
-	total, err := h.templates.CountPublic()
-	if err != nil {
-		total = 0
-	}
-	respondJSON(w, http.StatusOK, map[string]any{"templates": tmpls, "limit": limit, "offset": offset, "total": total})
+	respondJSON(w, http.StatusOK, map[string]any{
+		"templates": tmpls, "limit": limit, "offset": offset, "total": total + h.builtins.count(),
+	})
 }
 
 // GetPublicTemplate returns a single public template's metadata (no auth required).
@@ -374,7 +325,11 @@ func (h *UserHandlers) GetPublicTemplate(w http.ResponseWriter, r *http.Request)
 		respondJSON(w, http.StatusBadRequest, map[string]string{"error": "missing id"})
 		return
 	}
-	tmpl, err := h.templates.GetPublicByID(id)
+	if tmpl := h.builtins.byID(id); tmpl != nil {
+		respondJSON(w, http.StatusOK, map[string]any{"template": tmpl})
+		return
+	}
+	tmpl, err := h.templates.GetPublicByID(r.Context(), id)
 	if err != nil {
 		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "lookup failed"})
 		return
@@ -408,12 +363,65 @@ func parseLimitOffset(r *http.Request, defaultLimit, maxLimit int) (int, int) {
 }
 
 func parseInt(s string) int {
-	n := 0
-	for _, c := range s {
-		if c < '0' || c > '9' {
-			return 0
-		}
-		n = n*10 + int(c-'0')
+	n, err := strconv.Atoi(s)
+	if err != nil || n < 0 {
+		return 0
 	}
 	return n
+}
+
+func validName(name string) bool {
+	n := utf8.RuneCountInString(strings.TrimSpace(name))
+	return n >= 1 && n <= 120
+}
+
+func validateTemplateFields(fields map[string]any) error {
+	if len(fields) == 0 {
+		return errors.New("at least one template field is required")
+	}
+	for field, value := range fields {
+		text, ok := value.(string)
+		if !ok {
+			return errors.New("template fields must be strings")
+		}
+		switch field {
+		case "name":
+			if !validName(text) {
+				return errors.New("name must be 1–120 characters")
+			}
+			fields[field] = strings.TrimSpace(text)
+		case "slug":
+			if err := store.ValidateSlug(text); err != nil {
+				return err
+			}
+		case "description":
+		case "visibility":
+			if text != "private" && text != "public" {
+				return errors.New("visibility must be public or private")
+			}
+		case "schema_json":
+			var parsed schema.Schema
+			if len(text) > 64<<10 || json.Unmarshal([]byte(text), &parsed) != nil ||
+				parsed.Type != "object" || len(parsed.Properties) == 0 {
+				return errors.New("schema_json must be an object schema with properties and at most 64 KiB")
+			}
+		default:
+			return errors.New("unknown template field")
+		}
+	}
+	return nil
+}
+
+func templateWriteError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, store.ErrTemplateLimit):
+		respondJSON(w, http.StatusForbidden, map[string]any{"error": err.Error(), "limit": store.FreeTierMaxTemplates})
+	case errors.Is(err, store.ErrTemplateSlug):
+		respondJSON(w, http.StatusConflict, map[string]string{"error": err.Error()})
+	case errors.Is(err, store.ErrNotFound):
+		respondJSON(w, http.StatusNotFound, map[string]string{"error": "template not found"})
+	default:
+		log.Printf("write template: %v", err)
+		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to save template"})
+	}
 }

@@ -13,9 +13,9 @@ func TestRootResponseIncludesPlatform(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		response := map[string]interface{}{
-			"message":   "Mockly API",
+			"message":   "LeMock API",
 			"version":   "1.0.0",
-			"docs":      "https://www.mockly.codes/docs",
+			"docs":      "https://www.lemock.dev/docs",
 			"resources": []string{"users"},
 			"groups":    map[string][]string{"people": []string{"users"}},
 			"platform":  detectPlatform(),

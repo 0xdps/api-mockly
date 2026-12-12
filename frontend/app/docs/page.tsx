@@ -27,15 +27,15 @@ import { AuthRails } from '@/components/motion/AuthRails'
 import { MiddlewareTunnel } from '@/components/motion/MiddlewareTunnel'
 
 export const metadata: Metadata = {
-  title: 'API Documentation | Mockly',
+  title: 'API Documentation | LeMock',
   description:
-    'Complete API reference for Mockly — 100+ mock data resources, query parameters, filtering, sorting, middleware, and user templates. Everything developers need to integrate.',
+    'Complete API reference for LeMock — 100+ mock data resources, query parameters, filtering, sorting, middleware, and user templates. Everything developers need to integrate.',
   openGraph: {
-    title: 'API Documentation | Mockly',
+    title: 'API Documentation | LeMock',
     description:
-      'Complete reference for the Mockly mock API — endpoints, query parameters, filtering, and more.',
-    url: 'https://www.mockly.codes/docs',
-    siteName: 'Mockly',
+      'Complete reference for the LeMock mock API — endpoints, query parameters, filtering, and more.',
+    url: 'https://www.lemock.dev/docs',
+    siteName: 'LeMock',
     type: 'website',
   },
 }
@@ -187,7 +187,7 @@ export default function DocsPage() {
               </div>
               <h1 className="font-display text-4xl text-white mb-3">Documentation</h1>
               <p className="text-slate-400 text-lg max-w-2xl">
-                Everything you need to use Mockly — built-in resources, user templates, query parameters, and middleware.
+                Everything you need to use LeMock — built-in resources, user templates, query parameters, and middleware.
               </p>
               <div className="flex gap-3 mt-5">
                 <Link href="/playground" className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white text-sm rounded-lg transition-colors font-medium">
@@ -222,7 +222,7 @@ export default function DocsPage() {
 
               <Note variant="tip">
                 <strong>Base URL:</strong>{' '}
-                <code className="font-mono text-emerald-300">https://api.mockly.codes</code>
+                <code className="font-mono text-emerald-300">https://api.lemock.dev</code>
                 <br />
                 All endpoints listed in this reference are relative to this base.
               </Note>
@@ -232,19 +232,19 @@ export default function DocsPage() {
             <Section id="quick-start" title="Quick Start" icon={Zap}>
               <p className="text-slate-400 text-sm mb-4">No account needed. Copy, paste, run.</p>
               <CodeBlock code={`# Get 10 products
-curl "https://api.mockly.codes/products?limit=10"
+curl "https://api.lemock.dev/products?limit=10"
 
 # Search users
-curl "https://api.mockly.codes/users?q=john&limit=5"
+curl "https://api.lemock.dev/users?q=john&limit=5"
 
 # Sort products by price (descending)
-curl "https://api.mockly.codes/products?sort=price&order=desc"
+curl "https://api.lemock.dev/products?sort=price&order=desc"
 
 # Filter by field + paginate
-curl "https://api.mockly.codes/products?category=Electronics&limit=20&page=2"
+curl "https://api.lemock.dev/products?category=Electronics&limit=20&page=2"
 
 # Select specific fields only
-curl "https://api.mockly.codes/products?fields=id,name,price&limit=50"`} />
+curl "https://api.lemock.dev/products?fields=id,name,price&limit=50"`} />
             </Section>
 
             {/* ── Endpoints ── */}
@@ -279,7 +279,7 @@ curl "https://api.mockly.codes/products?fields=id,name,price&limit=50"`} />
                     <span className="text-xs text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">No auth</span>
                   </div>
                   <p className="text-xs text-slate-400 mb-3">All 100+ built-in resources are completely public. No header required.</p>
-                  <CodeBlock code={`curl "https://api.mockly.codes/products"`} />
+                  <CodeBlock code={`curl "https://api.lemock.dev/products"`} />
                 </div>
                 <div className="bg-slate-900/50 border border-primary-500/20 rounded-xl p-5">
                   <div className="flex items-center gap-2 mb-3">
@@ -289,13 +289,13 @@ curl "https://api.mockly.codes/products?fields=id,name,price&limit=50"`} />
                   </div>
                   <p className="text-xs text-slate-400 mb-3">Custom templates require an API key in the X-API-Key header.</p>
                   <CodeBlock code={`curl -H "X-API-Key: mk_your_key" \\
-  "https://api.mockly.codes/t/{templateId}"`} />
+  "https://api.lemock.dev/t/{templateId}"`} />
                 </div>
               </div>
               <Note variant="info">
                 Get an API key at{' '}
                 <Link href="/dashboard/api-keys" className="underline">
-                  mockly.codes/dashboard/api-keys
+                  lemock.dev/dashboard/api-keys
                 </Link>{' '}
                 after signing in. Keys starting with <code className="font-mono">mk_</code> are personal; <code className="font-mono">mak_</code> keys work for public templates.
               </Note>
@@ -323,7 +323,7 @@ curl "https://api.mockly.codes/products?fields=id,name,price&limit=50"`} />
               />
               <div className="mt-4">
                 <CodeBlock code={`# Combine multiple parameters
-curl "https://api.mockly.codes/products?\\
+curl "https://api.lemock.dev/products?\\
   q=laptop&search_fields=name,description&\\
   sort=price&order=asc&\\
   page=1&limit=20&\\
@@ -352,10 +352,10 @@ curl "https://api.mockly.codes/products?\\
               />
               <div className="mt-4">
                 <CodeBlock code={`# Price range + in-stock filter
-curl "https://api.mockly.codes/products?price>=100&price<=500&in_stock=true"
+curl "https://api.lemock.dev/products?price>=100&price<=500&in_stock=true"
 
 # Name contains + sorted
-curl "https://api.mockly.codes/products?name~contains=pro&sort=price&order=asc"`} />
+curl "https://api.lemock.dev/products?name~contains=pro&sort=price&order=asc"`} />
               </div>
             </Section>
 
@@ -365,13 +365,13 @@ curl "https://api.mockly.codes/products?name~contains=pro&sort=price&order=asc"`
                 Use <code className="text-slate-300 font-mono">?q=</code> for full-text search. By default all string fields are searched. Narrow it with <code className="text-slate-300 font-mono">search_fields</code>.
               </p>
               <CodeBlock code={`# Search all fields
-curl "https://api.mockly.codes/products?q=laptop"
+curl "https://api.lemock.dev/products?q=laptop"
 
 # Search specific fields only
-curl "https://api.mockly.codes/products?q=laptop&search_fields=name,description"
+curl "https://api.lemock.dev/products?q=laptop&search_fields=name,description"
 
 # Combine with pagination and sort
-curl "https://api.mockly.codes/products?q=phone&sort=price&order=asc&page=1&limit=10"`} />
+curl "https://api.lemock.dev/products?q=phone&sort=price&order=asc&page=1&limit=10"`} />
               <div className="mt-4">
                 <Note variant="info">
                   Search is <strong>case-insensitive</strong> and does <strong>partial matching</strong>.
@@ -383,7 +383,7 @@ curl "https://api.mockly.codes/products?q=phone&sort=price&order=asc&page=1&limi
             {/* ── Middleware ── */}
             <Section id="middleware" title="Middleware & Headers" icon={Code2}>
               <p className="text-slate-400 text-sm mb-5">
-                Mockly includes built-in middleware for testing resilience, multi-tenancy, and access control.
+                LeMock includes built-in middleware for testing resilience, multi-tenancy, and access control.
               </p>
               <div className="mb-5">
                 <MiddlewareTunnel />
@@ -398,7 +398,7 @@ curl "https://api.mockly.codes/products?q=phone&sort=price&order=asc&page=1&limi
                     <code className="text-xs font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded">?delay=ms</code>
                   </div>
                   <p className="text-xs text-slate-500 mb-3">Simulate slow network responses. Max 30,000 ms.</p>
-                  <CodeBlock code={`curl "https://api.mockly.codes/products?delay=2000"   # 2 second delay`} />
+                  <CodeBlock code={`curl "https://api.lemock.dev/products?delay=2000"   # 2 second delay`} />
                 </div>
 
                 {/* Chaos */}
@@ -409,7 +409,7 @@ curl "https://api.mockly.codes/products?q=phone&sort=price&order=asc&page=1&limi
                     <code className="text-xs font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded">?flakyRate=0.0–1.0</code>
                   </div>
                   <p className="text-xs text-slate-500 mb-3">Randomly returns 503 errors at the given probability. Test your retry logic.</p>
-                  <CodeBlock code={`curl "https://api.mockly.codes/products?flakyRate=0.3"  # 30% chance of failure`} />
+                  <CodeBlock code={`curl "https://api.lemock.dev/products?flakyRate=0.3"  # 30% chance of failure`} />
                 </div>
 
                 {/* Locale */}
@@ -423,8 +423,8 @@ curl "https://api.mockly.codes/products?q=phone&sort=price&order=asc&page=1&limi
                     Generate locale-specific names, cities, phone numbers, and postal codes. Bypasses cache automatically.
                     Supported: <code className="text-slate-400 font-mono">en-IN</code>, <code className="text-slate-400 font-mono">ja-JP</code>, <code className="text-slate-400 font-mono">de-DE</code>, <code className="text-slate-400 font-mono">fr-FR</code>, <code className="text-slate-400 font-mono">zh-CN</code>, <code className="text-slate-400 font-mono">pt-BR</code>, <code className="text-slate-400 font-mono">es-ES</code>, <code className="text-slate-400 font-mono">ko-KR</code>, <code className="text-slate-400 font-mono">ar-SA</code>, <code className="text-slate-400 font-mono">en-GB</code>.
                   </p>
-                  <CodeBlock code={`curl "https://api.mockly.codes/users?locale=en-IN&limit=5"   # Indian users
-curl "https://api.mockly.codes/employees?locale=ja-JP&limit=10" # Japanese employees`} />
+                  <CodeBlock code={`curl "https://api.lemock.dev/users?locale=en-IN&limit=5"   # Indian users
+curl "https://api.lemock.dev/employees?locale=ja-JP&limit=10" # Japanese employees`} />
                 </div>
 
                 {/* Request headers */}
@@ -445,13 +445,13 @@ curl "https://api.mockly.codes/employees?locale=ja-JP&limit=10" # Japanese emplo
                   <div className="mt-3">
                     <CodeBlock code={`# Multi-tenant + role simulation
 curl -H "X-Tenant-ID: tenant-a" -H "X-Role: admin" \\
-  "https://api.mockly.codes/products?limit=5"
+  "https://api.lemock.dev/products?limit=5"
 
 # Idempotent POST
 curl -X POST -H "Idempotency-Key: order-123" \\
   -H "Content-Type: application/json" \\
   -d '{"product": "laptop"}' \\
-  "https://api.mockly.codes/orders"`} />
+  "https://api.lemock.dev/orders"`} />
                   </div>
                 </div>
               </div>
@@ -506,16 +506,16 @@ curl -X POST -H "Idempotency-Key: order-123" \\
                 <div>
                   <p className="text-sm font-semibold text-slate-300 mb-2">JavaScript / TypeScript</p>
                   <CodeBlock code={`// Fetch with pagination
-const res = await fetch('https://api.mockly.codes/products?page=1&limit=20&sort=price&order=asc')
+const res = await fetch('https://api.lemock.dev/products?page=1&limit=20&sort=price&order=asc')
 const { data, pagination } = await res.json()
 console.log(\`Got \${data.length} of \${pagination.total} items\`)
 
 // Search
-const search = await fetch(\`https://api.mockly.codes/products?q=\${encodeURIComponent('laptop')}&limit=10\`)
+const search = await fetch(\`https://api.lemock.dev/products?q=\${encodeURIComponent('laptop')}&limit=10\`)
 const results = await search.json()
 
 // User template (API key)
-const tmpl = await fetch('https://api.mockly.codes/t/your-template-id', {
+const tmpl = await fetch('https://api.lemock.dev/t/your-template-id', {
   headers: { Authorization: 'Bearer mk_your_key' }
 })
 const { data: items } = await tmpl.json()`} lang="javascript" />
@@ -526,19 +526,19 @@ const { data: items } = await tmpl.json()`} lang="javascript" />
                   <CodeBlock code={`import requests
 
 # Paginated + sorted
-r = requests.get('https://api.mockly.codes/products', params={
+r = requests.get('https://api.lemock.dev/products', params={
     'page': 1, 'limit': 20, 'sort': 'price', 'order': 'asc'
 })
 data = r.json()
 print(f"Total: {data['pagination']['total']}")
 
 # Search specific fields
-r = requests.get('https://api.mockly.codes/products', params={
+r = requests.get('https://api.lemock.dev/products', params={
     'q': 'laptop', 'search_fields': 'name,description', 'limit': 5
 })
 
 # User template
-r = requests.get('https://api.mockly.codes/t/your-template-id',
+r = requests.get('https://api.lemock.dev/t/your-template-id',
     headers={'Authorization': 'Bearer mk_your_key'}
 )`} lang="python" />
                 </div>
@@ -555,7 +555,7 @@ import (
 
 func main() {
     req, _ := http.NewRequest("GET",
-        "https://api.mockly.codes/products?limit=10&sort=price&order=desc", nil)
+        "https://api.lemock.dev/products?limit=10&sort=price&order=desc", nil)
 
     // For user templates, add auth header:
     // req.Header.Set("Authorization", "Bearer mk_your_key")
@@ -574,7 +574,7 @@ func main() {
             {/* ── All Resources ── */}
             <Section id="resources" title="All Resources" icon={Layers}>
               <p className="text-slate-400 text-sm mb-5">
-                100 resources across 14 categories. All accessible at <code className="text-slate-300 font-mono">GET https://api.mockly.codes/&#123;resource&#125;</code>.
+                100 resources across 14 categories. All accessible at <code className="text-slate-300 font-mono">GET https://api.lemock.dev/&#123;resource&#125;</code>.
               </p>
               <div className="grid sm:grid-cols-2 lg:grid-cols-2 gap-3">
                 {([
@@ -663,7 +663,7 @@ func main() {
               <div className="grid md:grid-cols-2 gap-4">
                 <Note variant="tip">
                   <strong className="block mb-1">No Rate Limits</strong>
-                  Mockly is free with unlimited requests — no throttling, no quotas. Use it in CI, load tests, or high-frequency dev scenarios.
+                  LeMock is free with unlimited requests — no throttling, no quotas. Use it in CI, load tests, or high-frequency dev scenarios.
                 </Note>
                 <Note variant="tip">
                   <strong className="block mb-1">CORS Fully Open</strong>
@@ -671,7 +671,7 @@ func main() {
                 </Note>
               </div>
               <div className="mt-4 bg-slate-900/40 border border-slate-700/60 rounded-xl p-5">
-                <p className="text-sm font-semibold text-white mb-3">What Mockly cannot do</p>
+                <p className="text-sm font-semibold text-white mb-3">What LeMock cannot do</p>
                 <ul className="space-y-1.5 text-xs text-slate-400">
                   {[
                     'Data is not persisted — POST/PUT/PATCH/DELETE requests are accepted but state is never modified',
@@ -691,7 +691,7 @@ func main() {
             {/* ── AI ── */}
             <Section id="ai" title="Use with AI" icon={Code2}>
               <p className="text-slate-400 text-sm mb-5">
-                Mockly provides machine-readable documentation specifically for LLM-based tools (GitHub Copilot, ChatGPT, Claude, Cursor, etc.).
+                LeMock provides machine-readable documentation specifically for LLM-based tools (GitHub Copilot, ChatGPT, Claude, Cursor, etc.).
               </p>
               <div className="grid md:grid-cols-2 gap-4 mb-6">
                 <div className="bg-slate-900/40 border border-primary-500/20 rounded-xl p-5">
@@ -699,13 +699,13 @@ func main() {
                     <Code2 className="w-4 h-4 text-primary-400" />
                     <span className="font-semibold text-white text-sm">llms.txt</span>
                   </div>
-                  <p className="text-xs text-slate-500 mb-3">Concise structured reference — paste this URL into any AI tool to give it full context on Mockly.</p>
+                  <p className="text-xs text-slate-500 mb-3">Concise structured reference — paste this URL into any AI tool to give it full context on LeMock.</p>
                   <a
                     href="/llms.txt"
                     target="_blank"
                     className="inline-flex items-center gap-1.5 text-xs text-primary-400 hover:text-primary-300 font-mono transition-colors"
                   >
-                    mockly.codes/llms.txt <ExternalLink className="w-3 h-3" />
+                    lemock.dev/llms.txt <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
                 <div className="bg-slate-900/40 border border-slate-700/60 rounded-xl p-5">
@@ -719,7 +719,7 @@ func main() {
                     target="_blank"
                     className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white font-mono transition-colors"
                   >
-                    mockly.codes/llms-full.txt <ExternalLink className="w-3 h-3" />
+                    lemock.dev/llms-full.txt <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
               </div>
@@ -729,15 +729,15 @@ func main() {
                 {[
                   {
                     label: 'React hook',
-                    prompt: 'Using the Mockly API (https://api.mockly.codes), write a React hook that fetches paginated products with search and sorting. Use https://www.mockly.codes/llms.txt for the full API reference.',
+                    prompt: 'Using the LeMock API (https://api.lemock.dev), write a React hook that fetches paginated products with search and sorting. Use https://www.lemock.dev/llms.txt for the full API reference.',
                   },
                   {
                     label: 'Python data loader',
-                    prompt: 'Using the Mockly API (base URL: https://api.mockly.codes), write a Python function that loads all users across pages and returns a pandas DataFrame. No auth needed.',
+                    prompt: 'Using the LeMock API (base URL: https://api.lemock.dev), write a Python function that loads all users across pages and returns a pandas DataFrame. No auth needed.',
                   },
                   {
                     label: 'Testing harness',
-                    prompt: 'Write a Jest test suite that uses the Mockly API (https://api.mockly.codes/products) to verify pagination, sorting, and filtering work correctly in a frontend component.',
+                    prompt: 'Write a Jest test suite that uses the LeMock API (https://api.lemock.dev/products) to verify pagination, sorting, and filtering work correctly in a frontend component.',
                   },
                 ].map(({ label, prompt }) => (
                   <div key={label} className="bg-slate-950 border border-slate-700/60 rounded-xl p-4">

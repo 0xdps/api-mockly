@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.mockly.codes/sitemap.xml
+Sitemap: https://www.lemock.dev/sitemap.xml
 
 # AI / LLM
 User-agent: GPTBot
@@ -14,6 +14,6 @@ User-agent: PerplexityBot
 Allow: /
 
 # LLM-friendly docs
-# https://www.mockly.codes/llms.txt
-# https://www.mockly.codes/llms-full.txt
+# https://www.lemock.dev/llms.txt
+# https://www.lemock.dev/llms-full.txt
 

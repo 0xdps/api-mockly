@@ -10,6 +10,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/mesahub-db/mesahub-pkg-go v1.0.1
 	github.com/redis/go-redis/v9 v9.17.2
+	github.com/syumai/workers-go v0.36.0
 )
 
 require (

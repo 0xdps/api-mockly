@@ -1,4 +1,4 @@
-# Mockly Frontend
+# LeMock Frontend
 
 Next.js 14 website with landing page, documentation, and interactive playground featuring server-side rendering.
 
@@ -76,7 +76,7 @@ Environment variables are **optional**. The app automatically detects the API UR
 
 | Environment | API URL                    |
 | ----------- | -------------------------- |
-| Production  | `https://api.mockly.codes` |
+| Production  | `https://api.lemock.dev` |
 | Development | `http://localhost:8080`    |
 
 #### Override Default Behavior
@@ -84,7 +84,7 @@ Environment variables are **optional**. The app automatically detects the API UR
 Create `.env.local` in the frontend directory:
 
 ```bash
-NEXT_PUBLIC_API_URL=https://api.mockly.codes
+NEXT_PUBLIC_API_URL=https://api.lemock.dev
 ```
 
 ### API Integration
@@ -96,7 +96,7 @@ export const getApiUrl = () => {
   // Browser
   if (typeof window !== "undefined") {
     return window.location.hostname !== "localhost"
-      ? "https://api.mockly.codes"
+      ? "https://api.lemock.dev"
       : "http://localhost:8080";
   }
 
@@ -104,7 +104,7 @@ export const getApiUrl = () => {
   return (
     process.env.NEXT_PUBLIC_API_URL ||
     (process.env.NODE_ENV === "production"
-      ? "https://api.mockly.codes"
+      ? "https://api.lemock.dev"
       : "http://localhost:8080")
   );
 };
@@ -131,7 +131,7 @@ export const getApiUrl = () => {
 ```typescript
 // app/page.tsx
 async function getResources() {
-  const res = await fetch("https://api.mockly.codes/", {
+  const res = await fetch("https://api.lemock.dev/", {
     next: { revalidate: 300 }, // ISR: 5 minutes
   });
   return res.json();
@@ -163,7 +163,7 @@ export default async function Home() {
 const [data, setData] = useState(null);
 
 const fetchData = async () => {
-  const res = await fetch("https://api.mockly.codes/users");
+  const res = await fetch("https://api.lemock.dev/users");
   setData(await res.json());
 };
 ```
@@ -205,7 +205,7 @@ const fetchData = async () => {
 - **HTTP Client:** pingpong-fetch (Universal HTTP client)
 - **Rendering:** SSR + ISR (5-minute revalidation)
 - **Deployment:** Vercel
-- **API:** https://api.mockly.codes
+- **API:** https://api.lemock.dev
 - **Type Generation:** Automated from JSON schemas
 
 ## 📦 Type Safety
@@ -241,51 +241,9 @@ export interface ApiRootResponse {
 }
 ```
 
-## 🚀 Deployment
+## Deployment
 
-### Deploy to Vercel (Monorepo Setup)
-
-This project is a monorepo with backend and frontend. The frontend is deployed separately to Vercel.
-
-**Important:** Since the Next.js app is in the `frontend/` subdirectory, you must configure Vercel's Root Directory.
-
-#### Vercel Dashboard Configuration:
-
-1. Go to your project Settings → **General**
-2. Under **Root Directory**, click **Edit**
-3. Set to: `frontend`
-4. Under **Build & Development Settings**:
-   - **Build Command**: Auto-detect (Next.js) or `pnpm run build`
-   - **Install Command**: Auto-detect or `pnpm install`
-   - **Output Directory**: `.next` (auto-detected)
-5. Redeploy
-
-#### Or use Vercel CLI:
-
-```bash
-# From project root
-vercel --prod
-
-# When prompted, set Root Directory to: frontend
-```
-
-#### Why Root Directory = frontend?
-
-- Your git repo stays at the project root (✅ backend/, frontend/, shared/)
-- Vercel treats `frontend/` as the deployment root
-- This is standard for monorepos - one repo, multiple deployable apps
-- Backend deploys separately (fly.io), frontend deploys to Vercel
-
-### Environment Variables (Vercel)
-
-Set in Vercel dashboard or CLI:
-
-```bash
-vercel env add NEXT_PUBLIC_API_URL
-# Enter: https://api.mockly.codes
-```
-
-**Note:** Environment variables are optional. The frontend defaults to `https://api.mockly.codes` in production.
+See the [deployment guide](../DEPLOYMENT.md) for Cloudflare setup, manual commands, and automatic deployment from `trunk`.
 
 ## 🎨 Customization
 
@@ -296,7 +254,7 @@ Create a new file in `app/`:
 ```typescript
 // app/about/page.tsx
 export default function AboutPage() {
-  return <div>About Mockly</div>
+  return <div>About LeMock</div>
 }
 ```
 
@@ -376,7 +334,7 @@ See [lib/api.ts](lib/api.ts) for configuration.
 ## 📚 Related Documentation
 
 - **Project Overview:** [../README.md](../README.md)
-- **API Documentation:** https://www.mockly.codes/docs
+- **API Documentation:** https://www.lemock.dev/docs
 - **Backend Setup:** [../backend/README.md](../backend/README.md)
 - **Contributing:** [../CONTRIBUTING.md](../CONTRIBUTING.md)
 
@@ -402,7 +360,7 @@ pnpm run type-check
 Check that:
 
 1. Backend is running on http://localhost:8080 (dev)
-2. Production API is accessible: https://api.mockly.codes
+2. Production API is accessible: https://api.lemock.dev
 3. CORS is enabled on the API
 
 ## 📝 Scripts

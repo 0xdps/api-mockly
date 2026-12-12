@@ -1,8 +1,53 @@
-# Mockly API - Go Backend
+# LeMock API - Go Backend
 
 Modern, schema-driven mock API service built with Go and chi router.
 
-**Production API:** https://api.mockly.codes
+**Production API:** https://api.lemock.dev
+
+## Cloudflare Worker
+
+The backend Worker runs the Go router as WebAssembly. The JavaScript entry
+point supplies the D1 binding and the outbound HTTP transport. Schemas come
+from `shared/schemas` at build time. Built-in resources are read-only and
+generated on demand.
+
+Use Go 1.26.4, Node 24, and pnpm 9. From the repository root:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @lemock/backend worker:migrate
+pnpm --filter @lemock/backend worker:dev
+```
+
+Wrangler builds the Wasm module and serves the API at
+`http://localhost:8787`. The local D1 migration supports `POST /auth/sync`
+and `GET /me` with a NubeAuth bearer token. The test runs with a local
+NubeAuth fixture and a fresh local D1 database.
+
+```bash
+pnpm --filter @lemock/backend worker:test
+```
+
+Wrangler uses local D1 storage for local development. The Worker stores accounts,
+saved templates, and API-key hashes in D1. Built-in templates come from the
+embedded schemas and appear alongside public saved templates in `GET /templates`.
+
+Sync the signed-in NubeAuth account with `POST /auth/sync` before creating
+templates or keys. The management endpoints use the NubeAuth bearer token.
+Use `X-API-Key` or `Authorization: Bearer <api-key>` to generate data at
+`GET /t/{templateId}`. Personal keys access their owner's templates. Access
+keys access public templates. Generate an access key from the dashboard or
+with `POST /me/access-key/regenerate`. The raw key is shown once.
+
+### Cloudflare deployment
+
+The `lemock-api` Worker serves `https://api.lemock.dev` and binds the
+`lemock-db` database. From the repository root:
+
+```bash
+pnpm --filter @lemock/backend exec wrangler d1 migrations apply lemock-db --remote
+pnpm --filter @lemock/backend exec wrangler deploy
+```
 
 ## Tech Stack
 
@@ -91,42 +136,12 @@ curl http://localhost:8080/users/123
 curl http://localhost:8080/users/meta
 
 # Production API
-curl https://api.mockly.codes/users?count=5
+curl https://api.lemock.dev/users?count=5
 ```
 
 ## Deployment
 
-### Deploy to Fly.io
-
-**1. Install Fly CLI:**
-```bash
-curl -L https://fly.io/install.sh | sh
-```
-
-**2. Login to Fly.io:**
-```bash
-flyctl auth login
-```
-
-**3. Launch the app (first time):**
-```bash
-cd go
-flyctl launch
-```
-
-**4. Deploy updates:**
-```bash
-flyctl deploy
-```
-
-**5. Open the app:**
-```bash
-flyctl open
-```
-
-### Environment Variables
-
-- `PORT` - Server port (default: 8080)
+See the [deployment guide](../DEPLOYMENT.md) for Cloudflare setup, manual commands, and automatic deployment from `trunk`.
 
 ## Router: Chi vs Gin
 

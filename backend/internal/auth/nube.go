@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"time"
 )
@@ -25,14 +24,16 @@ type NubeClient struct {
 // NewNubeClient creates a NubeClient pointing at the given gateway URL
 // (e.g. "https://api.nubeauth.com").
 func NewNubeClient(gatewayURL string) *NubeClient {
-	return &NubeClient{
-		gatewayURL: gatewayURL,
-		httpClient: &http.Client{Timeout: 10 * time.Second},
-	}
+	return NewNubeClientWithHTTPClient(gatewayURL, &http.Client{Timeout: 10 * time.Second})
+}
+
+// NewNubeClientWithHTTPClient allows the runtime to supply its outbound transport.
+func NewNubeClientWithHTTPClient(gatewayURL string, client *http.Client) *NubeClient {
+	return &NubeClient{gatewayURL: gatewayURL, httpClient: client}
 }
 
 // ValidateSession calls GET /v1/me with the provided Bearer token.
-// Returns (nil, nil) when the token is invalid (4xx response).
+// Returns (nil, nil) when the gateway rejects the token with 401 or 403.
 func (c *NubeClient) ValidateSession(ctx context.Context, token string) (*NubeUser, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.gatewayURL+"/v1/me", nil)
 	if err != nil {
@@ -50,13 +51,15 @@ func (c *NubeClient) ValidateSession(ctx context.Context, token string) (*NubeUs
 		return nil, nil // invalid / expired token — not an error
 	}
 	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return nil, fmt.Errorf("nube: unexpected status %d: %s", resp.StatusCode, body)
+		return nil, fmt.Errorf("nube: unexpected status %d", resp.StatusCode)
 	}
 
 	var user NubeUser
 	if err := json.NewDecoder(resp.Body).Decode(&user); err != nil {
 		return nil, fmt.Errorf("nube: decode response: %w", err)
+	}
+	if user.ID == "" {
+		return nil, fmt.Errorf("nube: missing user ID")
 	}
 	return &user, nil
 }

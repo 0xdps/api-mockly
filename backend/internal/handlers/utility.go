@@ -3,6 +3,7 @@ package handlers
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math/rand"
@@ -33,7 +34,17 @@ func (h *UtilityHandlers) Echo(w http.ResponseWriter, r *http.Request) {
 	var bodyBytes []byte
 	if r.Body != nil {
 		defer r.Body.Close()
-		bodyBytes, _ = io.ReadAll(r.Body)
+		var err error
+		bodyBytes, err = io.ReadAll(http.MaxBytesReader(w, r.Body, 256<<10))
+		if err != nil {
+			var tooLarge *http.MaxBytesError
+			if errors.As(err, &tooLarge) {
+				respondJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "echo body exceeds 256 KiB"})
+			} else {
+				respondJSON(w, http.StatusBadRequest, map[string]string{"error": "could not read request body"})
+			}
+			return
+		}
 	}
 
 	// Handle different content types

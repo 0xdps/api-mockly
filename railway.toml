@@ -1,4 +1,4 @@
-# Railway deployment config for the Mockly backend
+# Railway deployment config for the LeMock backend
 # https://docs.railway.com/reference/config-as-code
 #
 # The backend is a Dockerized Go binary.
@@ -41,7 +41,7 @@
 #   UMAMI_BACKEND_ENABLED = true
 #   UMAMI_COLLECT_URL     = https://your-umami.example.com/api/send
 #   UMAMI_WEBSITE_ID      = <uuid>
-#   UMAMI_HOSTNAME        = api.mockly.codes
+#   UMAMI_HOSTNAME        = api.lemock.dev
 #
 # Railway injects automatically:
 #   PORT — the external-facing port; the server binds to :$PORT (default 8080)

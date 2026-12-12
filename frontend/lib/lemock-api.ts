@@ -1,5 +1,5 @@
 import { getApiUrl } from './api'
-import type { MocklyUser, MocklyTemplate, MocklyAPIKey, CreateTemplatePayload } from '../types/mockly'
+import type { LeMockUser, LeMockTemplate, LeMockAPIKey, CreateTemplatePayload } from '../types/lemock'
 
 function authHeaders(token: string): HeadersInit {
   return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
@@ -19,29 +19,29 @@ async function apiFetch<T>(path: string, token: string, init?: RequestInit): Pro
 
 // ── User ─────────────────────────────────────────────────────────────────────
 
-export async function syncUser(token: string): Promise<{ user: MocklyUser; created: boolean; access_key?: string }> {
+export async function syncUser(token: string): Promise<{ user: LeMockUser }> {
   return apiFetch('/auth/sync', token, { method: 'POST' })
 }
 
-export async function getMe(token: string): Promise<MocklyUser> {
+export async function getMe(token: string): Promise<LeMockUser> {
   return apiFetch('/me', token)
 }
 
 // ── Templates ─────────────────────────────────────────────────────────────────
 
-export async function listMyTemplates(token: string): Promise<{ templates: MocklyTemplate[]; count: number }> {
+export async function listMyTemplates(token: string): Promise<{ templates: LeMockTemplate[]; count: number }> {
   return apiFetch('/me/templates', token)
 }
 
-export async function createTemplate(token: string, payload: CreateTemplatePayload): Promise<MocklyTemplate> {
+export async function createTemplate(token: string, payload: CreateTemplatePayload): Promise<LeMockTemplate> {
   return apiFetch('/me/templates', token, { method: 'POST', body: JSON.stringify(payload) })
 }
 
-export async function getTemplate(token: string, id: string): Promise<MocklyTemplate> {
+export async function getTemplate(token: string, id: string): Promise<LeMockTemplate> {
   return apiFetch(`/me/templates/${id}`, token)
 }
 
-export async function updateTemplate(token: string, id: string, patch: Partial<MocklyTemplate>): Promise<MocklyTemplate> {
+export async function updateTemplate(token: string, id: string, patch: Partial<LeMockTemplate>): Promise<LeMockTemplate> {
   return apiFetch(`/me/templates/${id}`, token, { method: 'PUT', body: JSON.stringify(patch) })
 }
 
@@ -49,13 +49,13 @@ export async function deleteTemplate(token: string, id: string): Promise<void> {
   await apiFetch(`/me/templates/${id}`, token, { method: 'DELETE' })
 }
 
-export async function listPublicTemplates(limit = 20, offset = 0): Promise<{ templates: MocklyTemplate[]; limit: number; offset: number; total: number }> {
+export async function listPublicTemplates(limit = 20, offset = 0): Promise<{ templates: LeMockTemplate[]; limit: number; offset: number; total: number }> {
   const res = await fetch(`${getApiUrl()}/templates?limit=${limit}&offset=${offset}`)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json()
 }
 
-export async function getPublicTemplate(id: string): Promise<{ template: MocklyTemplate }> {
+export async function getPublicTemplate(id: string): Promise<{ template: LeMockTemplate }> {
   const res = await fetch(`${getApiUrl()}/templates/${id}`)
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.json()
@@ -63,11 +63,11 @@ export async function getPublicTemplate(id: string): Promise<{ template: MocklyT
 
 // ── API Keys ──────────────────────────────────────────────────────────────────
 
-export async function listAPIKeys(token: string): Promise<{ keys: MocklyAPIKey[]; count: number }> {
+export async function listAPIKeys(token: string): Promise<{ keys: LeMockAPIKey[]; count: number }> {
   return apiFetch('/me/api-keys', token)
 }
 
-export async function createAPIKey(token: string, name: string): Promise<{ key: MocklyAPIKey; raw_key: string }> {
+export async function createAPIKey(token: string, name: string): Promise<{ key: LeMockAPIKey; raw_key: string }> {
   return apiFetch('/me/api-keys', token, { method: 'POST', body: JSON.stringify({ name }) })
 }
 
@@ -75,10 +75,10 @@ export async function revokeAPIKey(token: string, id: string): Promise<void> {
   await apiFetch(`/me/api-keys/${id}`, token, { method: 'DELETE' })
 }
 
-export async function getAccessKeyInfo(token: string): Promise<MocklyAPIKey> {
+export async function getAccessKeyInfo(token: string): Promise<LeMockAPIKey> {
   return apiFetch('/me/access-key', token)
 }
 
-export async function regenerateAccessKey(token: string): Promise<{ key: MocklyAPIKey; raw_key: string }> {
+export async function regenerateAccessKey(token: string): Promise<{ key: LeMockAPIKey; raw_key: string }> {
   return apiFetch('/me/access-key/regenerate', token, { method: 'POST' })
 }

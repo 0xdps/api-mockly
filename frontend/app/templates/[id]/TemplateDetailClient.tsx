@@ -19,10 +19,10 @@ import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { TemplatePlayground } from '@/components/TemplatePlayground'
 import { FieldFlow } from '@/components/motion/FieldFlow'
-import { getPublicTemplate } from '@/lib/mockly-api'
-import type { MocklyTemplate } from '@/types/mockly'
+import { getPublicTemplate } from '@/lib/lemock-api'
+import type { LeMockTemplate } from '@/types/lemock'
 
-const PUBLIC_API_BASE = 'https://api.mockly.codes'
+const PUBLIC_API_BASE = 'https://api.lemock.dev'
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', {
@@ -81,7 +81,7 @@ function SchemaFieldsTable({
 export function TemplateDetailClient({ id }: { id: string }) {
   const router = useRouter()
 
-  const [template, setTemplate] = useState<MocklyTemplate | null>(null)
+  const [template, setTemplate] = useState<LeMockTemplate | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 

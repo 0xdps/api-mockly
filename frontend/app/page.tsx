@@ -28,7 +28,7 @@ export default function Home() {
                 Watch a schema become an API.
               </h1>
               <p className="mt-5 max-w-md text-base leading-7 text-slate-400">
-                Mockly reads a JSON Schema, registers the resource, and returns realistic records. No account for the built-in catalog.
+                LeMock reads a JSON Schema, registers the resource, and returns realistic records. No account for the built-in catalog.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/resources/product" data-umami-event="hero_pg" className="bg-action px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-600">

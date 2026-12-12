@@ -1,11 +1,11 @@
 {
-  "name": "@api-mockly/frontend",
+  "name": "@lemock/frontend",
   "version": "1.0.0",
-  "description": "Mockly frontend - Modern UI for 100+ mock API resources across 14 categories",
+  "description": "LeMock frontend - Modern UI for 100+ mock API resources across 14 categories",
   "private": true,
   "scripts": {
-    "predev": "pnpm --filter @api-mockly/shared generate-types",
-    "prebuild": "pnpm --filter @api-mockly/shared generate-types",
+    "predev": "pnpm --filter @lemock/shared generate-types",
+    "prebuild": "pnpm --filter @lemock/shared generate-types",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -15,7 +15,7 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
   },
   "dependencies": {
-    "@api-mockly/shared": "workspace:*",
+    "@lemock/shared": "workspace:*",
     "@nube-auth/client": "^0.3.3",
     "@nube-auth/react": "^0.1.8",
     "@pingpong-js/fetch": "^1.0.2",

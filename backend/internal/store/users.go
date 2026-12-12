@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"fmt"
 	"time"
 
@@ -50,8 +51,13 @@ func (u *Users) GetOrCreate(id, email, name string) (*User, bool, error) {
 	}, true, nil
 }
 
+func (u *Users) Sync(_ context.Context, id, email, name string) (*User, error) {
+	user, _, err := u.GetOrCreate(id, email, name)
+	return user, err
+}
+
 // Get returns a user by ID. Returns nil, nil when not found.
-func (u *Users) Get(id string) (*User, error) {
+func (u *Users) Get(_ context.Context, id string) (*User, error) {
 	rows, err := u.db.Query(
 		`SELECT id, email, name, plan, created_at FROM users WHERE id = ? LIMIT 1`,
 		[]any{id},

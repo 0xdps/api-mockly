@@ -64,12 +64,18 @@ func (h *DynamicHandler) GetCollection(resourceName string) http.HandlerFunc {
 		var data []map[string]interface{}
 		var err error
 
-		// Generate more data to handle pagination properly
-		// For production, you'd fetch from DB with proper LIMIT/OFFSET
-		generateCount := count * 10 // Generate extra for pagination/search
-		if hasPagination && pagination.Page > 1 {
-			generateCount = pagination.Offset + count
+		// Bound the generated dataset independently of the requested page.
+		generateCount := count * 10
+		if hasPagination {
+			if pagination.Offset >= maxGeneratedRecords {
+				respondJSON(w, http.StatusOK, middleware.NewPaginatedResponse(
+					[]map[string]any{}, pagination, maxGeneratedRecords,
+				))
+				return
+			}
+			generateCount = max(generateCount, pagination.Offset+count)
 		}
+		generateCount = min(maxGeneratedRecords, generateCount)
 
 		if skipCache {
 			// Generate fresh data (bypass cache), applying locale overrides if requested
@@ -603,6 +609,8 @@ func (h *DynamicHandler) DeleteSingle(resourceName string) http.HandlerFunc {
 		respondJSON(w, http.StatusNoContent, nil)
 	}
 }
+
+const maxGeneratedRecords = 1000
 
 // getCountParam extracts and validates count parameter
 func getCountParam(r *http.Request, defaultCount int) int {

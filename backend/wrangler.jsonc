@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lemock-api",
+  "account_id": "532cea73d241b8513e953d361cc25176",
+  "main": "worker/entry.mjs",
+  "compatibility_date": "2026-05-02",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "api.lemock.dev", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "build": { "command": "npm run worker:build" },
+  "vars": { "NUBE_GATEWAY_URL": "https://api.nubeauth.com" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lemock-db",
+      "database_id": "67111aa8-e620-4049-934f-618b8562662f",
+      "migrations_dir": "worker/migrations"
+    }
+  ]
+}

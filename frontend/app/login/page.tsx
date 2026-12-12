@@ -35,7 +35,7 @@ export default function LoginPage() {
     <main id="content" className="min-h-screen bg-carbon px-4 py-16">
       <div className="mx-auto w-full max-w-xl">
         <div className="mb-6">
-          <Link href="/" className="font-display text-2xl text-white">Mockly</Link>
+          <Link href="/" className="font-display text-2xl text-white">LeMock</Link>
           <h1 className="mt-6 font-display text-4xl text-white">Sign in to keep a schema.</h1>
           <p className="mt-2 text-sm text-slate-400">Create templates and API keys. Built-in resources stay open without an account.</p>
         </div>

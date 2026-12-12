@@ -3,8 +3,8 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react'
 import { NubeAuthProvider } from '@nube-auth/react'
 import { getStoredToken, clearStoredToken, buildAuthedClient } from '@/lib/nube'
-import { syncUser } from '@/lib/mockly-api'
-import type { MocklyUser } from '@/types/mockly'
+import { syncUser } from '@/lib/lemock-api'
+import type { LeMockUser } from '@/types/lemock'
 
 const GATEWAY_URL = process.env.NEXT_PUBLIC_NUBE_GATEWAY_URL || 'https://api.nubeauth.com'
 const APP_ID = process.env.NEXT_PUBLIC_NUBE_APP_ID || ''
@@ -13,7 +13,7 @@ const APP_ID = process.env.NEXT_PUBLIC_NUBE_APP_ID || ''
 
 interface AuthContextValue {
   token: string | null
-  user: MocklyUser | null
+  user: LeMockUser | null
   isLoading: boolean
   logout: () => void
   refreshUser: () => Promise<void>
@@ -39,7 +39,7 @@ interface AuthProviderProps {
 
 function InnerAuthProvider({ children }: AuthProviderProps) {
   const [token, setToken] = useState<string | null>(null)
-  const [user, setUser] = useState<MocklyUser | null>(null)
+  const [user, setUser] = useState<LeMockUser | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   const loadUser = useCallback(async (tok: string) => {

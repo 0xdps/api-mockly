@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { useAuthContext } from '@/components/AuthProvider'
-import { listAPIKeys, createAPIKey, revokeAPIKey, getAccessKeyInfo, regenerateAccessKey } from '@/lib/mockly-api'
-import type { MocklyAPIKey } from '@/types/mockly'
+import { listAPIKeys, createAPIKey, revokeAPIKey, getAccessKeyInfo, regenerateAccessKey } from '@/lib/lemock-api'
+import type { LeMockAPIKey } from '@/types/lemock'
 import { Copy, Trash2, RefreshCw, Plus, Key, Globe, ShieldCheck, Check } from 'lucide-react'
 
 function KeyBadge({ type }: { type: string }) {
@@ -28,8 +28,8 @@ function CopyButton({ text }: { text: string }) {
 
 export default function APIKeysPage() {
   const { token } = useAuthContext()
-  const [keys, setKeys] = useState<MocklyAPIKey[]>([])
-  const [accessKey, setAccessKey] = useState<MocklyAPIKey | null>(null)
+  const [keys, setKeys] = useState<LeMockAPIKey[]>([])
+  const [accessKey, setAccessKey] = useState<LeMockAPIKey | null>(null)
   const [loading, setLoading] = useState(true)
   const [newKeyName, setNewKeyName] = useState('')
   const [creating, setCreating] = useState(false)

@@ -35,24 +35,24 @@ export async function generateMetadata({
     const description = schema.schema.description || `API testing playground for ${title} resource. Test pagination, sorting, search, and middleware features.`
     
     return {
-      title: `${title} Testing | Mockly Playground`,
+      title: `${title} Testing | LeMock Playground`,
       description,
       openGraph: {
-        title: `${title} Testing | Mockly Playground`,
+        title: `${title} Testing | LeMock Playground`,
         description,
         type: 'website',
       },
       twitter: {
         card: 'summary',
-        title: `${title} Testing | Mockly Playground`,
+        title: `${title} Testing | LeMock Playground`,
         description,
       },
     }
   }
   
   return {
-    title: 'Resource Testing | Mockly Playground',
-    description: 'Test API resources in the Mockly playground.',
+    title: 'Resource Testing | LeMock Playground',
+    description: 'Test API resources in the LeMock playground.',
   }
 }
 

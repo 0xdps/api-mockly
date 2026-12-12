@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/0xdps/api-mock/go/internal/app"
 	"github.com/0xdps/api-mock/go/internal/auth"
 	"github.com/0xdps/api-mock/go/internal/cache"
 	"github.com/0xdps/api-mock/go/internal/handlers"
@@ -15,7 +16,6 @@ import (
 	"github.com/0xdps/api-mock/go/internal/ratelimit"
 	"github.com/0xdps/api-mock/go/internal/redisstore"
 	"github.com/0xdps/api-mock/go/internal/schema"
-	"github.com/0xdps/api-mock/go/internal/static"
 	"github.com/0xdps/api-mock/go/internal/store"
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
@@ -30,22 +30,23 @@ func main() {
 
 	log.Printf("Loaded %d schemas: %v", len(registry.Schemas), registry.GetAllResourceNames())
 
-	// Initialize Redis (optional - gracefully handle connection failures)
-	redisConfig := redisstore.Config{
-		URL: getEnvString("REDIS_URL", "redis://localhost:6379/0"),
-	}
-
-	redisStore, err := redisstore.NewStore(redisConfig)
-	if err != nil {
-		log.Printf("⚠️  Failed to connect to Redis: %v", err)
-		log.Printf("⚠️  Falling back to local-only cache mode")
-		redisStore = nil
-	} else {
-		defer redisStore.Close()
+	var redisStore *redisstore.Store
+	if getEnvBool("REDIS_ENABLED", false) {
+		redisConfig := redisstore.Config{
+			URL: getEnvString("REDIS_URL", "redis://localhost:6379/0"),
+		}
+		var err error
+		redisStore, err = redisstore.NewStore(redisConfig)
+		if err != nil {
+			log.Printf("Redis unavailable: %v", err)
+		} else {
+			defer redisStore.Close()
+		}
 	}
 
 	// ── Persistent store (MesaHub) ──────────────────────────────────────────
 	var (
+		accounts              *handlers.AccountHandlers
 		userHandlers          *handlers.UserHandlers
 		templateAccessHandler *handlers.TemplateAccessHandler
 		sessionMiddleware     func(http.Handler) http.Handler
@@ -88,8 +89,9 @@ func main() {
 		}
 		_ = rateLimiter // used in route group below
 
-		userHandlers = handlers.NewUserHandlers(storeUsers, storeTemplates, storeAPIKeys, registry)
-		templateAccessHandler = handlers.NewTemplateAccessHandler(storeTemplates, storeUsageLogs, storeUsers, registry)
+		accounts = handlers.NewAccountHandlers(storeUsers)
+		userHandlers = handlers.NewUserHandlers(storeTemplates, storeAPIKeys, registry, nil)
+		templateAccessHandler = handlers.NewTemplateAccessHandler(storeTemplates, storeTemplates.GetBySlug, storeUsageLogs.Append, registry)
 
 		// Seed featured templates from the schema registry (idempotent — skips if already seeded)
 		if count, seedErr := storeTemplates.CountFeatured(); seedErr != nil {
@@ -193,6 +195,7 @@ func main() {
 	resourceNames := registry.GetAllResourceNames()
 	hasData := false
 	if redisStore != nil {
+		var err error
 		hasData, err = redisStore.HasResources(resourceNames)
 		if err != nil {
 			log.Printf("⚠️  Failed to check Redis: %v", err)
@@ -218,283 +221,14 @@ func main() {
 		log.Printf("📦 Cache mode is 'off', skipping warmup")
 	}
 
-	r := chi.NewRouter()
-
-	// Core middleware
-	r.Use(chimiddleware.Logger)
-	r.Use(chimiddleware.Recoverer)
-	r.Use(middleware.SetupCORS().Handler)
-	r.Use(middleware.NewBackendAnalyticsMiddleware(umamiBackendEnabled, umamiWebsiteID, umamiCollectURL, umamiHostname))
-
-	// Global parameter middleware
-	r.Use(middleware.RequestIDMiddleware)
-	r.Use(middleware.TenantMiddleware)
-	r.Use(middleware.RBACMiddleware)
-	r.Use(middleware.DelayMiddleware)
-	r.Use(middleware.FlakyMiddleware)
-	r.Use(middleware.CacheBypassMiddleware)
-	r.Use(middleware.FieldFilterMiddleware)
-
-	// Query parameter middleware (pagination, sorting, search)
-	r.Use(middleware.PaginationMiddleware)
-	r.Use(middleware.SortingMiddleware)
-	r.Use(middleware.SearchMiddleware)
-
-	// Idempotency middleware (with simple in-memory cache)
-	idempotencyCache := middleware.NewSimpleIdempotencyCache()
-	r.Use(middleware.IdempotencyMiddleware(idempotencyCache))
-
-	log.Printf("🔌 Global middleware registered:")
-	log.Printf("   ✓ Request ID, Tenant, RBAC")
-	log.Printf("   ✓ Delay, Flaky, Cache Bypass, Field Filtering")
-	log.Printf("   ✓ Pagination (page, limit, offset)")
-	log.Printf("   ✓ Sorting (sort, order)")
-	log.Printf("   ✓ Search (q, search)")
-	log.Printf("   ✓ Idempotency (Idempotency-Key)")
-
-	// Health check
-	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		groups := registry.GetAllGroups()
-		response := map[string]any{
-			"message":   "Mockly API",
-			"version":   "1.0.0",
-			"docs":      "https://www.mockly.codes/docs",
-			"resources": resourceNames,
-			"groups":    groups,
-			"platform":  platform,
-		}
-		json.NewEncoder(w).Encode(response)
-	})
-
-	// Favicon routes (serve embedded assets)
-	r.Get("/favicon.svg", static.ServeIconSVG)
-	r.Get("/favicon.ico", static.ServeIconICO)
-
-	// Dynamic handler with cache
-	dynamicHandler := handlers.NewDynamicHandler(registry, apiCache)
-
-	// Utility handlers for testing
-	utilityHandler := handlers.NewUtilityHandlers()
-
-	// Testing utility routes - at root level
-	// Echo endpoint (all HTTP methods)
-	r.HandleFunc("/echo", utilityHandler.Echo)
-
-	// Delay endpoint
-	r.Get("/delay/{ms}", utilityHandler.Delay)
-
-	// Status code endpoint
-	r.Get("/status/{code}", utilityHandler.Status)
-
-	log.Printf("🧪 Testing utility routes:")
-	log.Printf("   ALL      /echo            - Echo request details")
-	log.Printf("   GET      /delay/:ms       - Delay response by N milliseconds")
-	log.Printf("   GET      /status/:code    - Return specific HTTP status")
-
-	// Group routes (must come before dynamic resource routes to avoid conflicts)
-	groups := registry.GetAllGroups()
-	groupNames := make([]string, 0, len(groups))
-	for groupName := range groups {
-		groupNames = append(groupNames, groupName)
-	}
-
-	// Register group-specific routes first (more specific paths)
-	for _, groupName := range groupNames {
-		// Capture groupName in closure for handlers
-		gn := groupName // Capture for closure
-
-		// Group info endpoint: /{group} - returns metadata only
-		r.Get("/"+gn, func(w http.ResponseWriter, req *http.Request) {
-			resourceNames := registry.GetResourceNamesByGroup(gn)
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
-				"group":     gn,
-				"resources": resourceNames,
-				"count":     len(resourceNames),
-			})
-		})
-
-		// Group resource endpoints: /{group}/{resource}
-		r.Get("/"+gn+"/{resource}", func(w http.ResponseWriter, req *http.Request) {
-			resourceName := chi.URLParam(req, "resource")
-
-			// Verify the resource belongs to this group
-			groupResources := registry.GetResourceNamesByGroup(gn)
-			found := false
-			for _, res := range groupResources {
-				if res == resourceName {
-					found = true
-					break
-				}
-			}
-
-			if !found {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(404)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": "Resource not found in this group",
-				})
-				return
-			}
-
-			// Get count parameter
-			countStr := req.URL.Query().Get("count")
-			count := 10
-			if countStr != "" {
-				if c, err := strconv.Atoi(countStr); err == nil && c > 0 {
-					count = c
-					if count > 100 {
-						count = 100
-					}
-				}
-			}
-
-			// Generate data using the schema
-			data, err := registry.GenerateData(resourceName, count)
-			if err != nil {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(500)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": err.Error(),
-				})
-				return
-			}
-
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(data)
-		})
-
-		r.Get("/"+gn+"/{resource}/{id}", func(w http.ResponseWriter, req *http.Request) {
-			resourceName := chi.URLParam(req, "resource")
-			id := chi.URLParam(req, "id")
-
-			// Verify the resource belongs to this group
-			groupResources := registry.GetResourceNamesByGroup(gn)
-			found := false
-			for _, res := range groupResources {
-				if res == resourceName {
-					found = true
-					break
-				}
-			}
-
-			if !found {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(404)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": "Resource not found in this group",
-				})
-				return
-			}
-
-			// Generate a single item
-			data, err := registry.GenerateData(resourceName, 1)
-			if err != nil {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(500)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": err.Error(),
-				})
-				return
-			}
-
-			if len(data) == 0 {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(404)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": "Resource not found",
-				})
-				return
-			}
-
-			// Set the ID to the requested ID
-			item := data[0]
-			if idNum, err := strconv.Atoi(id); err == nil {
-				item["id"] = idNum
-			} else {
-				item["id"] = id
-			}
-
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(item)
-		})
-
-		log.Printf("Registered group routes: /%s, /%s/{resource}, /%s/{resource}/{id}", gn, gn, gn)
-	}
-
-	// API routes - automatically generated from schemas with custom paths
-	r.Route("/", func(r chi.Router) {
-		// Sort resources: nested routes (with :params) first, then regular routes
-		// This prevents router conflicts
-		nestedResources := []string{}
-		regularResources := []string{}
-
-		// Create a map of group names for quick lookup
-		groupNameMap := make(map[string]bool)
-		for groupName := range groups {
-			groupNameMap[groupName] = true
-		}
-
-		for _, name := range resourceNames {
-			// Skip resources that conflict with group names
-			// These are accessible via /{group}/{resource} instead
-			routePath := registry.GetRoutePath(name)
-			if groupNameMap[strings.TrimPrefix(routePath, "/")] {
-				log.Printf("Skipping direct route for %s (conflicts with group name, use /{group}/%s instead)", name, name)
-				continue
-			}
-
-			if strings.Contains(routePath, ":") {
-				nestedResources = append(nestedResources, name)
-			} else {
-				regularResources = append(regularResources, name)
-			}
-		}
-
-		// Register nested routes first (more specific paths)
-		for _, resourceName := range nestedResources {
-			routePath := registry.GetRoutePath(resourceName)
-
-			// For nested routes, register without adding /:id suffix
-			r.Get(routePath, dynamicHandler.GetCollection(resourceName))
-			r.Post(routePath, dynamicHandler.PostCollection(resourceName))
-			r.Get(routePath+"/meta", dynamicHandler.GetResourceMetadata(resourceName))
-			log.Printf("Registered nested route: %s -> %s", resourceName, routePath)
-
-			// Register aliases
-			for _, alias := range registry.GetRouteAliases(resourceName) {
-				r.Get(alias, dynamicHandler.GetCollection(resourceName))
-				r.Post(alias, dynamicHandler.PostCollection(resourceName))
-				r.Get(alias+"/meta", dynamicHandler.GetResourceMetadata(resourceName))
-				log.Printf("  + alias: %s", alias)
-			}
-		}
-
-		// Then register regular routes (less specific)
-		for _, resourceName := range regularResources {
-			routePath := registry.GetRoutePath(resourceName)
-
-			// Standard routes with /:id
-			r.Get(routePath, dynamicHandler.GetCollection(resourceName))
-			r.Post(routePath, dynamicHandler.PostCollection(resourceName))
-			r.Get(routePath+"/{id}", dynamicHandler.GetSingle(resourceName))
-			r.Put(routePath+"/{id}", dynamicHandler.PutSingle(resourceName))
-			r.Delete(routePath+"/{id}", dynamicHandler.DeleteSingle(resourceName))
-			r.Get(routePath+"/meta", dynamicHandler.GetResourceMetadata(resourceName))
-			log.Printf("Registered routes: %s -> %s", resourceName, routePath)
-
-			// Register aliases
-			for _, alias := range registry.GetRouteAliases(resourceName) {
-				r.Get(alias, dynamicHandler.GetCollection(resourceName))
-				r.Post(alias, dynamicHandler.PostCollection(resourceName))
-				r.Get(alias+"/{id}", dynamicHandler.GetSingle(resourceName))
-				r.Put(alias+"/{id}", dynamicHandler.PutSingle(resourceName))
-				r.Delete(alias+"/{id}", dynamicHandler.DeleteSingle(resourceName))
-				r.Get(alias+"/meta", dynamicHandler.GetResourceMetadata(resourceName))
-				log.Printf("  + alias: %s", alias)
-			}
-		}
+	r := app.NewRouter(registry, apiCache, app.RouterOptions{
+		Platform:        platform,
+		AllowMockWrites: true,
+		Middleware: []func(http.Handler) http.Handler{
+			chimiddleware.Logger,
+			middleware.NewBackendAnalyticsMiddleware(umamiBackendEnabled, umamiWebsiteID, umamiCollectURL, umamiHostname),
+			middleware.IdempotencyMiddleware(middleware.NewSimpleIdempotencyCache()),
+		},
 	})
 
 	// Admin routes for cache management
@@ -532,61 +266,8 @@ func main() {
 	log.Printf("   GET  /admin/cache/stats   - View cache statistics")
 	log.Printf("   POST /admin/cache/refresh - Refresh cache")
 
-	// ── User + Template platform routes (requires MesaHub) ─────────────────
-	if userHandlers != nil && templateAccessHandler != nil {
-		// POST /auth/sync — upsert nube-auth user (requires session token)
-		r.With(sessionMiddleware).Post("/auth/sync", userHandlers.SyncUser)
-
-		// GET /me — current user (requires session token)
-		r.With(sessionMiddleware).Get("/me", userHandlers.GetMe)
-
-		// /me/templates — CRUD (requires session token)
-		r.With(sessionMiddleware).Route("/me/templates", func(r chi.Router) {
-			r.Get("/", userHandlers.ListTemplates)
-			r.Post("/", userHandlers.CreateTemplate)
-			r.Get("/{id}", userHandlers.GetTemplate)
-			r.Put("/{id}", userHandlers.UpdateTemplate)
-			r.Delete("/{id}", userHandlers.DeleteTemplate)
-		})
-
-		// /me/api-keys — manage personal keys (requires session token)
-		r.With(sessionMiddleware).Route("/me/api-keys", func(r chi.Router) {
-			r.Get("/", userHandlers.ListAPIKeys)
-			r.Post("/", userHandlers.CreateAPIKey)
-			r.Delete("/{id}", userHandlers.RevokeAPIKey)
-		})
-
-		// /me/access-key — manage public access key (requires session token)
-		r.With(sessionMiddleware).Get("/me/access-key", userHandlers.GetAccessKeyInfo)
-		r.With(sessionMiddleware).Post("/me/access-key/regenerate", userHandlers.RegenerateAccessKey)
-
-		// GET /templates — public template discovery (no auth required)
-		r.Get("/templates", userHandlers.ListPublicTemplates)
-
-		// GET /templates/{id} — public single-template metadata (no auth required)
-		r.Get("/templates/{id}", userHandlers.GetPublicTemplate)
-
-		// /t/{templateId} — data generation from user templates (requires API key)
-		r.With(apiKeyMiddleware).Route("/t", func(r chi.Router) {
-			r.Get("/{templateId}", templateAccessHandler.GetTemplateData)
-			r.Get("/{templateId}/meta", templateAccessHandler.GetTemplateMeta)
-		})
-
-		// /v1/{slug} — public access to featured templates (no API key required)
-		r.Get("/v1/{slug}", templateAccessHandler.GetBySlugPublic)
-
-		log.Printf("🔑 Platform routes registered:")
-		log.Printf("   POST /auth/sync                 - Sync nube-auth user")
-		log.Printf("   GET  /me                        - Current user")
-		log.Printf("   CRUD /me/templates[/{id}]       - Template management")
-		log.Printf("   CRUD /me/api-keys[/{id}]        - Personal API keys")
-		log.Printf("   GET  /me/access-key             - Public access key info")
-		log.Printf("   POST /me/access-key/regenerate  - Regenerate access key")
-		log.Printf("   GET  /templates                 - Public template discovery")
-		log.Printf("   GET  /templates/{id}            - Public template metadata")
-		log.Printf("   GET  /t/{templateId}            - Generate data from template")
-		log.Printf("   GET  /t/{templateId}/meta       - Template schema metadata")
-		log.Printf("   GET  /v1/{slug}                 - Generate data from featured template (no auth)")
+	if accounts != nil {
+		app.RegisterPlatformRoutes(r, accounts, userHandlers, templateAccessHandler, sessionMiddleware, apiKeyMiddleware)
 	}
 
 	// Start server

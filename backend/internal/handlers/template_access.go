@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 
@@ -12,17 +13,25 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-// TemplateAccessHandler generates mock data from user-defined templates.
+type TemplateReader interface {
+	GetByID(context.Context, string) (*store.Template, error)
+}
+
+// TemplateAccessHandler generates mock data from saved and featured templates.
 type TemplateAccessHandler struct {
-	templates *store.Templates
-	usage     *store.UsageLogs
-	users     *store.Users
+	templates TemplateReader
+	featured  func(context.Context, string) (*store.Template, error)
+	usage     func(string, string, int)
 	registry  *schema.Registry
 }
 
-// NewTemplateAccessHandler creates a TemplateAccessHandler.
-func NewTemplateAccessHandler(templates *store.Templates, usage *store.UsageLogs, users *store.Users, registry *schema.Registry) *TemplateAccessHandler {
-	return &TemplateAccessHandler{templates: templates, usage: usage, users: users, registry: registry}
+func NewTemplateAccessHandler(
+	templates TemplateReader,
+	featured func(context.Context, string) (*store.Template, error),
+	usage func(string, string, int),
+	registry *schema.Registry,
+) *TemplateAccessHandler {
+	return &TemplateAccessHandler{templates: templates, featured: featured, usage: usage, registry: registry}
 }
 
 // GetTemplateData generates mock data for a user template.
@@ -39,7 +48,7 @@ func (h *TemplateAccessHandler) GetTemplateData(w http.ResponseWriter, r *http.R
 	}
 
 	templateID := chi.URLParam(r, "templateId")
-	tmpl, err := h.templates.GetByID(templateID)
+	tmpl, err := h.templates.GetByID(r.Context(), templateID)
 	if err != nil {
 		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "lookup failed"})
 		return
@@ -55,89 +64,7 @@ func (h *TemplateAccessHandler) GetTemplateData(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	// Parse schema from stored JSON
-	resourceSchema, err := parseTemplateSchema(tmpl)
-	if err != nil {
-		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "invalid template schema"})
-		return
-	}
-
-	// Determine how many items to generate
-	ctx := r.Context()
-	pagination, hasPagination := middleware.GetPagination(ctx)
-	count := 10
-	if hasPagination {
-		count = pagination.Limit
-	} else if v := r.URL.Query().Get("count"); v != "" {
-		if n := parseInt(v); n > 0 && n <= 100 {
-			count = n
-		}
-	}
-
-	// Generate data using the parsed schema
-	data, err := h.registry.GenerateFromSchema(resourceSchema, count)
-	if err != nil {
-		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "data generation failed"})
-		return
-	}
-
-	// Apply search
-	if search, hasSearch := middleware.GetSearch(ctx); hasSearch && search.Query != "" {
-		data = middleware.ApplySearch(data, search)
-	}
-
-	// Apply filters
-	if filterList := filters.ParseFilters(r.URL.Query()); len(filterList) > 0 {
-		data = filters.ApplyFilters(data, filterList)
-	}
-
-	// Apply sorting
-	if sorting, hasSorting := middleware.GetSorting(ctx); hasSorting && sorting.Field != "" {
-		data = middleware.ApplySorting(data, sorting)
-	}
-
-	total := len(data)
-
-	// Apply field projection
-	if fields, hasFields := middleware.GetFields(ctx); hasFields {
-		data = middleware.FilterFieldsSlice(data, fields)
-	}
-
-	// Apply pagination
-	if hasPagination {
-		start := pagination.Offset
-		if start > total {
-			start = total
-		}
-		end := start + pagination.Limit
-		if end > total {
-			end = total
-		}
-		data = data[start:end]
-	}
-
-	// Log usage asynchronously
-	go h.usage.Append(apiKey.KeyID, tmpl.ID, http.StatusOK)
-
-	respondJSON(w, http.StatusOK, map[string]any{
-		"data": data,
-		"pagination": map[string]any{
-			"total": total,
-			"limit": count,
-			"offset": func() int {
-				if hasPagination {
-					return pagination.Offset
-				}
-				return 0
-			}(),
-		},
-		"template": map[string]any{
-			"id":         tmpl.ID,
-			"name":       tmpl.Name,
-			"slug":       tmpl.Slug,
-			"visibility": tmpl.Visibility,
-		},
-	})
+	h.serveTemplate(w, r, tmpl, apiKey.KeyID)
 }
 
 // GetTemplateMeta returns schema metadata for a user template.
@@ -150,8 +77,12 @@ func (h *TemplateAccessHandler) GetTemplateMeta(w http.ResponseWriter, r *http.R
 	}
 
 	templateID := chi.URLParam(r, "templateId")
-	tmpl, err := h.templates.GetByID(templateID)
-	if err != nil || tmpl == nil {
+	tmpl, err := h.templates.GetByID(r.Context(), templateID)
+	if err != nil {
+		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "lookup failed"})
+		return
+	}
+	if tmpl == nil {
 		respondJSON(w, http.StatusNotFound, map[string]string{"error": "template not found"})
 		return
 	}
@@ -216,7 +147,7 @@ func parseTemplateSchema(tmpl *store.Template) (*schema.Schema, error) {
 func (h *TemplateAccessHandler) GetBySlugPublic(w http.ResponseWriter, r *http.Request) {
 	slug := chi.URLParam(r, "slug")
 
-	tmpl, err := h.templates.GetBySlug(slug)
+	tmpl, err := h.featured(r.Context(), slug)
 	if err != nil {
 		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "lookup failed"})
 		return
@@ -226,6 +157,10 @@ func (h *TemplateAccessHandler) GetBySlugPublic(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	h.serveTemplate(w, r, tmpl, "")
+}
+
+func (h *TemplateAccessHandler) serveTemplate(w http.ResponseWriter, r *http.Request, tmpl *store.Template, keyID string) {
 	resourceSchema, err := parseTemplateSchema(tmpl)
 	if err != nil {
 		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "invalid template schema"})
@@ -233,73 +168,59 @@ func (h *TemplateAccessHandler) GetBySlugPublic(w http.ResponseWriter, r *http.R
 	}
 
 	ctx := r.Context()
-	pagination, hasPagination := middleware.GetPagination(ctx)
-	count := 10
-	if hasPagination {
-		count = pagination.Limit
-	} else if v := r.URL.Query().Get("count"); v != "" {
-		if n := parseInt(v); n > 0 && n <= 100 {
-			count = n
+	limit := getCountParam(r, 10)
+	offset := 0
+	if pagination, ok := middleware.GetPagination(ctx); ok {
+		if r.URL.Query().Has("limit") {
+			limit = pagination.Limit
+		}
+		if r.URL.Query().Has("offset") {
+			offset = min(maxGeneratedRecords, max(0, pagination.Offset))
+		} else {
+			offset = min(maxGeneratedRecords, min(maxGeneratedRecords, pagination.Page-1)*limit)
 		}
 	}
 
-	data, err := h.registry.GenerateFromSchema(resourceSchema, count)
-	if err != nil {
-		respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "data generation failed"})
-		return
+	data := make([]map[string]any, 0)
+	if offset < maxGeneratedRecords {
+		count := min(maxGeneratedRecords, offset+limit)
+		if locale := r.URL.Query().Get("locale"); locale != "" {
+			data, err = h.registry.GenerateFromSchemaWithLocale(resourceSchema, count, locale)
+		} else {
+			data, err = h.registry.GenerateFromSchema(resourceSchema, count)
+		}
+		if err != nil {
+			respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "data generation failed"})
+			return
+		}
 	}
 
-	if search, hasSearch := middleware.GetSearch(ctx); hasSearch && search.Query != "" {
+	if search, ok := middleware.GetSearch(ctx); ok && search.Query != "" {
 		data = middleware.ApplySearch(data, search)
 	}
-
 	if filterList := filters.ParseFilters(r.URL.Query()); len(filterList) > 0 {
 		data = filters.ApplyFilters(data, filterList)
 	}
-
-	if sorting, hasSorting := middleware.GetSorting(ctx); hasSorting && sorting.Field != "" {
+	if sorting, ok := middleware.GetSorting(ctx); ok && sorting.Field != "" {
 		data = middleware.ApplySorting(data, sorting)
 	}
-
 	total := len(data)
-
-	if fields, hasFields := middleware.GetFields(ctx); hasFields {
+	start := min(offset, total)
+	data = data[start:min(start+limit, total)]
+	if fields, ok := middleware.GetFields(ctx); ok {
 		data = middleware.FilterFieldsSlice(data, fields)
 	}
 
-	if hasPagination {
-		start := pagination.Offset
-		if start > total {
-			start = total
-		}
-		end := start + pagination.Limit
-		if end > total {
-			end = total
-		}
-		data = data[start:end]
+	if h.usage != nil {
+		go h.usage(keyID, tmpl.ID, http.StatusOK)
 	}
 
-	// Log usage asynchronously (no API key for public access)
-	go h.usage.Append("", tmpl.ID, http.StatusOK)
-
 	respondJSON(w, http.StatusOK, map[string]any{
-		"data": data,
-		"pagination": map[string]any{
-			"total": total,
-			"limit": count,
-			"offset": func() int {
-				if hasPagination {
-					return pagination.Offset
-				}
-				return 0
-			}(),
-		},
+		"data":       data,
+		"pagination": map[string]any{"total": total, "limit": limit, "offset": offset},
 		"template": map[string]any{
-			"id":          tmpl.ID,
-			"name":        tmpl.Name,
-			"slug":        tmpl.Slug,
-			"visibility":  tmpl.Visibility,
-			"is_featured": tmpl.IsFeatured,
+			"id": tmpl.ID, "name": tmpl.Name, "slug": tmpl.Slug,
+			"visibility": tmpl.Visibility, "is_featured": tmpl.IsFeatured,
 		},
 	})
 }

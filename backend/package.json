@@ -1,10 +1,18 @@
 {
-  "name": "@api-mockly/backend",
+  "name": "@lemock/backend",
   "version": "1.0.0",
   "private": true,
-  "description": "API Mockly Go backend",
+  "description": "LeMock Go backend",
   "scripts": {
     "dev": "make -C .. api-dev",
-    "build": "make -C .. build-api"
+    "build": "make -C .. build-api",
+    "worker:build": "node ../shared/scripts/generate-types.js && go run github.com/syumai/workers-go/cmd/workers-assets-gen -mode=go -o worker/dist && GOOS=js GOARCH=wasm go build -trimpath -ldflags=\"-s -w\" -o worker/dist/app.wasm ./cmd/worker",
+    "worker:dev": "wrangler dev --local",
+    "worker:migrate": "wrangler d1 migrations apply DB --local",
+    "worker:test": "node --test worker/*.test.mjs",
+    "deploy": "wrangler d1 migrations apply lemock-db --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.87.0"
   }
 }

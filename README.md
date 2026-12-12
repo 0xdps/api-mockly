@@ -1,16 +1,16 @@
 <div align="center">
-  <img src="assets/logo.svg" alt="Mockly Logo" width="120" height="120">
-  <h1>Mockly</h1>
+  <img src="assets/logo.png" alt="LeMock Logo" width="120" height="120">
+  <h1>LeMock</h1>
   <p><strong>Free mock API service for testing and development</strong></p>
   <p>A modern, schema-driven alternative to JSONPlaceholder</p>
 </div>
 
 ---
 
-🌐 **Live:** https://www.mockly.codes  
-📚 **Docs:** https://www.mockly.codes/docs  
-🎮 **Playground:** https://www.mockly.codes/playground  
-🤖 **AI-readable:** https://www.mockly.codes/llms.txt
+🌐 **Live:** https://www.lemock.dev
+📚 **Docs:** https://www.lemock.dev/docs
+🎮 **Playground:** https://www.lemock.dev/playground
+🤖 **AI-readable:** https://www.lemock.dev/llms.txt
 
 ## ✨ Features
 
@@ -125,111 +125,9 @@ curl "http://localhost:8080/products/42"
 curl "http://localhost:8080/products/meta"
 ```
 
-## 🏗️ Build & Deploy
+## Deployment
 
-### Backend → Railway
-
-The backend is a Dockerized Go binary deployed on [Railway](https://railway.com).
-
-**Local build:**
-
-```bash
-# From the repo root (Railway builds from here)
-docker build -t api-mockly-backend .
-docker run -p 8080:8080 api-mockly-backend
-```
-
-**Deploy to Railway:**
-
-```bash
-# Install Railway CLI
-npm install -g @railway/cli
-
-# Login and link
-railway login
-railway link          # Select your project
-
-# Set environment variables (once)
-railway variables set CACHE_MODE=all
-railway variables set CACHE_ITEMS_PER_RESOURCE=100
-railway variables set CACHE_SEED=42
-railway variables set MAX_ITEMS_PER_RESOURCE=1000
-# Redis variables (REDIS_HOST, REDIS_PORT, REDIS_PASSWORD) are injected
-# automatically when you add a Redis plugin in the Railway dashboard.
-
-# Deploy
-railway up
-```
-
-Railway uses `railway.toml` at the repo root which points to `Dockerfile`.
-On every push to `trunk`, Railway auto-deploys if GitHub integration is enabled.
-
-**Required environment variables:**
-
-| Variable | Default | Description |
-|---|---|---|
-| `PORT` | set by Railway | HTTP listen port |
-| `REDIS_HOST` | — | Auto-set by Redis plugin |
-| `REDIS_PORT` | — | Auto-set by Redis plugin |
-| `REDIS_PASSWORD` | — | Auto-set by Redis plugin |
-| `REDIS_DB` | `0` | Redis database index |
-| `REDIS_TLS_ENABLED` | `false` | Set `true` for external Redis |
-| `CACHE_MODE` | `off` | `off` / `local` / `remote` / `all` |
-| `CACHE_ITEMS_PER_RESOURCE` | `100` | Items to pre-generate per resource |
-| `CACHE_SEED` | `42` | Seed for reproducible data |
-| `MAX_ITEMS_PER_RESOURCE` | `1000` | Max items requestable per resource |
-
-### Frontend → Cloudflare
-
-The frontend is a Next.js 16 app deployed to **Cloudflare Workers** using [OpenNext](https://github.com/opennextjs/opennextjs-cloudflare).
-
-**Local build:**
-
-```bash
-cd frontend
-pnpm build                    # Compiles Next.js
-pnpm exec wrangler pages dev  # Preview locally via Wrangler
-```
-
-**Deploy to Cloudflare Pages:**
-
-```bash
-# Install Wrangler (if not already)
-pnpm add -g wrangler
-
-# Login
-wrangler login
-
-# Build + deploy (run from frontend/)
-cd frontend
-pnpm build
-pnpm exec wrangler pages deploy .open-next/assets --project-name api-mockly
-```
-
-Or using the Workers deploy path (configured in `wrangler.jsonc`):
-
-```bash
-cd frontend
-pnpm build
-pnpm exec wrangler deploy
-```
-
-`wrangler.jsonc` is already configured:
-- **entry:** `.open-next/worker.js`
-- **assets:** `.open-next/assets`
-- **compatibility:** `nodejs_compat` flag, date `2026-05-02`
-
-**CI/CD:** Connect the repo to Cloudflare Pages in the dashboard for automatic deployments on push. Set the build command to:
-
-```
-cd frontend && pnpm build
-```
-
-And the output directory to:
-
-```
-frontend/.open-next/assets
-```
+See the [deployment guide](DEPLOYMENT.md) for Cloudflare setup, manual commands, and automatic deployment from `trunk`.
 
 ## 📚 Available Resources (100 Endpoints)
 
@@ -252,7 +150,7 @@ Resources are organized into 14 categories:
 | ⚽ Sports | 2 | matches, teams |
 | 🎓 Education | 1 | courses |
 
-All accessible at `GET https://api.mockly.codes/{resource}`.
+All accessible at `GET https://api.lemock.dev/{resource}`.
 
 ## 🎯 Adding a New Resource
 
@@ -293,9 +191,9 @@ See the full generator list in [`backend/internal/schema/loader.go`](./backend/i
 | **API language** | Go 1.23 |
 | **API router** | chi v5 |
 | **Data generation** | gofakeit/v7 |
-| **Database** | MesaHub (SQLite-compatible, for user templates) |
+| **Database** | Cloudflare D1 |
 | **Cache** | Redis + in-memory |
-| **API deployment** | Railway (Docker) |
+| **API deployment** | Cloudflare Workers (Go/Wasm) |
 | **Frontend framework** | Next.js 16 / React 19 |
 | **Frontend language** | TypeScript |
 | **Styling** | Tailwind CSS |
@@ -306,9 +204,9 @@ See the full generator list in [`backend/internal/schema/loader.go`](./backend/i
 
 | File | Contents |
 |---|---|
-| [mockly.codes/docs](https://www.mockly.codes/docs) | Human-readable full API reference |
-| [mockly.codes/llms.txt](https://www.mockly.codes/llms.txt) | Concise AI/LLM-readable reference |
-| [mockly.codes/llms-full.txt](https://www.mockly.codes/llms-full.txt) | Full API reference for AI code generation |
+| [lemock.dev/docs](https://www.lemock.dev/docs) | Human-readable full API reference |
+| [lemock.dev/llms.txt](https://www.lemock.dev/llms.txt) | Concise AI/LLM-readable reference |
+| [lemock.dev/llms-full.txt](https://www.lemock.dev/llms-full.txt) | Full API reference for AI code generation |
 | [backend/API_DOCUMENTATION.md](./backend/API_DOCUMENTATION.md) | Raw backend API reference |
 | [DEPLOYMENT.md](./DEPLOYMENT.md) | Detailed deployment guide |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Contribution guidelines |

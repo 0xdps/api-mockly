@@ -27,7 +27,7 @@ import { getGroupIcon } from '@/lib/icons'
 import { FieldFlow } from '@/components/motion/FieldFlow'
 
 const API_URL = getApiUrl()
-const PUBLIC_API = 'https://api.mockly.codes'
+const PUBLIC_API = 'https://api.lemock.dev'
 
 // Helper to pluralize resource names
 function pluralize(word: string): string {

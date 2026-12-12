@@ -4,8 +4,8 @@ import { Metadata } from 'next'
 import { Users, Briefcase, ShoppingCart, FileText, MessageCircle, Film, Plane, Globe, DollarSign, UtensilsCrossed, GraduationCap, Trophy, CheckSquare, Book, Package, LucideIcon } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Sitemap | Mockly',
-  description: 'Complete sitemap of all pages and resources available on Mockly.',
+  title: 'Sitemap | LeMock',
+  description: 'Complete sitemap of all pages and resources available on LeMock.',
 }
 
 function getGroupIcon(group: string): LucideIcon {
@@ -35,7 +35,7 @@ export default function SitemapPage() {
   
   // Static pages
   const staticPages = [
-    { path: '/', label: 'Home', description: 'Mockly homepage' },
+    { path: '/', label: 'Home', description: 'LeMock homepage' },
     { path: '/docs', label: 'Documentation', description: 'Full API reference, query parameters, and code examples' },
     { path: '/templates', label: 'Explore Templates', description: 'Browse 100+ official and community mock data templates' },
     { path: '/playground', label: 'Playground', description: 'Interactive API testing tools' },
@@ -59,7 +59,7 @@ export default function SitemapPage() {
         <div className="mb-12">
           <h1 className="text-4xl font-bold text-white mb-4">Sitemap</h1>
           <p className="text-slate-400 text-lg">
-            Complete list of all pages and resources available on Mockly
+            Complete list of all pages and resources available on LeMock
           </p>
         </div>
         
@@ -168,13 +168,13 @@ export default function SitemapPage() {
               </p>
             </a>
             <a
-              href="https://www.mockly.codes/"
+              href="https://www.lemock.dev/"
               target="_blank"
               rel="noopener noreferrer"
               className="block p-6 bg-slate-800/50 border border-slate-700/50 rounded-lg hover:border-blue-500/50 transition-colors group"
             >
               <h3 className="text-white font-semibold mb-2 group-hover:text-blue-400 transition-colors">
-                Mockly
+                LeMock
               </h3>
               <p className="text-slate-400 text-sm">Main project website</p>
               <p className="text-blue-400 text-sm mt-2 opacity-0 group-hover:opacity-100 transition-opacity">

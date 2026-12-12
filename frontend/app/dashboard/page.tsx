@@ -3,15 +3,15 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuthContext } from '@/components/AuthProvider'
-import { listMyTemplates, getAccessKeyInfo } from '@/lib/mockly-api'
-import type { MocklyTemplate, MocklyAPIKey } from '@/types/mockly'
+import { listMyTemplates, getAccessKeyInfo } from '@/lib/lemock-api'
+import type { LeMockTemplate, LeMockAPIKey } from '@/types/lemock'
 import { FileCode2, Key, Plus, Globe, Lock, ArrowRight, Zap, BookOpen, ChevronRight } from 'lucide-react'
 import { AuthRails } from '@/components/motion/AuthRails'
 
 export default function DashboardPage() {
   const { token, user } = useAuthContext()
-  const [templates, setTemplates] = useState<MocklyTemplate[]>([])
-  const [accessKey, setAccessKey] = useState<MocklyAPIKey | null>(null)
+  const [templates, setTemplates] = useState<LeMockTemplate[]>([])
+  const [accessKey, setAccessKey] = useState<LeMockAPIKey | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -101,7 +101,9 @@ export default function DashboardPage() {
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Quick Start</p>
           <p className="text-xs text-slate-500 mb-2">Use your access key to call any public template:</p>
           <code className="block text-xs font-mono text-emerald-300 bg-black/30 rounded-lg px-3 py-2 break-all">
-            GET https://api.mockly.codes/v1/<span className="text-primary-400">{'{slug}'}</span>?key={accessKey.key_prefix}…
+            GET https://api.lemock.dev/t/<span className="text-primary-400">{'{templateId}'}</span>
+            <br />
+            X-API-Key: {accessKey.key_prefix}…
           </code>
         </div>
       )}

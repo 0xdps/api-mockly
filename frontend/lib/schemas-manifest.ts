@@ -1,5 +1,5 @@
 // Auto-generated schemas manifest - DO NOT EDIT
-// Run: pnpm --filter @api-mockly/shared generate-types
+// Run: pnpm --filter @lemock/shared generate-types
 
 export interface SchemaEntry {
   name: string;

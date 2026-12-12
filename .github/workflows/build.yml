@@ -75,6 +75,32 @@ jobs:
       - name: Display Test Coverage
         run: cd backend && go tool cover -func=coverage.out
 
+  backend-worker:
+    name: Test Go Worker with D1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9.0.0
+
+      - uses: actions/setup-node@v3
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - uses: actions/setup-go@v4
+        with:
+          go-version: "1.26.4"
+          cache-dependency-path: backend/go.sum
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm --filter @lemock/backend worker:test
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
   frontend:
     name: Build Frontend
     runs-on: ubuntu-latest
@@ -100,7 +126,67 @@ jobs:
         run: pnpm run generate-types
 
       - name: Type Check
-        run: pnpm --filter @api-mockly/frontend type-check
+        run: pnpm --filter @lemock/frontend type-check
 
       - name: Build
-        run: pnpm --filter @api-mockly/frontend build
+        run: pnpm --filter @lemock/frontend build
+
+  deploy:
+    name: Deploy production Workers
+    if: github.event_name == 'push' && github.ref == 'refs/heads/trunk'
+    needs: [backend, backend-worker, frontend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: lemock-cloudflare-production
+      cancel-in-progress: false
+    steps:
+      - name: Check Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Set the CLOUDFLARE_API_TOKEN GitHub Actions secret."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.4"
+          cache-dependency-path: backend/go.sum
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build frontend with production settings
+        run: pnpm --filter @lemock/frontend build
+        env:
+          NEXT_PUBLIC_API_URL: https://api.lemock.dev
+          NEXT_PUBLIC_APP_URL: https://www.lemock.dev
+          NEXT_PUBLIC_SITE_URL: https://www.lemock.dev
+          NEXT_PUBLIC_NUBE_GATEWAY_URL: https://api.nubeauth.com
+          NEXT_PUBLIC_NUBE_APP_ID: ${{ vars.NEXT_PUBLIC_NUBE_APP_ID || 'APP0ek1vt3ux8' }}
+
+      - name: Migrate and deploy API
+        run: pnpm run deploy:api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+
+      - name: Deploy frontend
+        run: pnpm --filter @lemock/frontend deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+
+      - name: Verify public endpoints
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 20 'https://api.lemock.dev/templates?limit=1' | jq -e '.templates | length == 1'
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 20 'https://www.lemock.dev/' -o /dev/null

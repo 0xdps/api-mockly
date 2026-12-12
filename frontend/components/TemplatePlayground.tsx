@@ -18,11 +18,11 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { useAuthContext } from '@/components/AuthProvider'
-import { listAPIKeys } from '@/lib/mockly-api'
+import { listAPIKeys } from '@/lib/lemock-api'
 import { getApiUrl } from '@/lib/api'
 import { CodeExample } from '@/components/CodeExample'
 
-const PUBLIC_API_BASE = 'https://api.mockly.codes'
+const PUBLIC_API_BASE = 'https://api.lemock.dev'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

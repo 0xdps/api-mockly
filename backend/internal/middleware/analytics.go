@@ -153,7 +153,7 @@ func requestURL(r *http.Request) string {
 
 func shouldSkipAnalyticsPath(path string) bool {
 	switch path {
-	case "/favicon.ico", "/favicon.svg", "/":
+	case "/favicon.ico", "/favicon.png", "/favicon.svg", "/":
 		return true
 	default:
 		return false
