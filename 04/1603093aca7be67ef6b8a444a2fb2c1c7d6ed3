@@ -1,0 +1,258 @@
+frontend/components/Header.tsx
+  s_6389df0ed46580::t_ee8507dae1196f 33
+  s_6389df0ed46580::t_2bc00dad66c078 34
+backend/internal/handlers/utility.go
+  s_6389df0ed46580::t_1058bd2b2fb8c8 6,37-47
+README.md
+  s_6389df0ed46580::t_0d49b262093daf 128,130,194,196
+  s_6389df0ed46580::t_ee8507dae1196f 2
+  s_6389df0ed46580::t_2bc00dad66c078 3,13,153,207-209
+  s_6389df0ed46580::t_9875d66d2e5550 10-12
+backend/package.json
+  s_6389df0ed46580::t_5d3fc2901a9a06 8,10,14-16
+  s_6389df0ed46580::t_602b813ac733bc 9,11
+  s_6389df0ed46580::t_9b583eb3d9e897 12-13
+  s_6389df0ed46580::t_2bc00dad66c078 2,5
+backend/internal/store/users.go
+  s_6389df0ed46580::t_ccbcdea9b10281 4,54-58,60
+backend/worker/migrations/0002_templates_and_keys.sql
+  s_6389df0ed46580::t_5542da00de9d20 1-35
+backend/internal/auth/middleware.go
+  s_6389df0ed46580::t_ccbcdea9b10281 43-47,49,54,68,88,93,117-119,130
+  s_6389df0ed46580::t_f987c34dbdea19 6,28-29
+  s_6389df0ed46580::t_6a7f3d631a6e32 37
+backend/internal/handlers/builtin_templates.go
+  s_6389df0ed46580::t_4a917ff5bce2d0 1-4,6-18,22-64
+  s_6389df0ed46580::t_c7eada7c63f4bd 5,19-21
+frontend/public/sitemap.xsl
+  s_6389df0ed46580::t_2bc00dad66c078 13-14,287,292,355
+frontend/README.md
+  s_6389df0ed46580::t_0d49b262093daf 244,246
+  s_6389df0ed46580::t_2bc00dad66c078 1,79,87,99,107,134,166,208,257,337,363
+backend/API_DOCUMENTATION.md
+  s_6389df0ed46580::t_2bc00dad66c078 1,40,64,70,76,82,89,106,108,161,197,224,262,265,268,296,299,302,323,326,329,332,356,359,362,365,368,391,394,440,443,446,449,479,488,497,507,539,542,545,561,564,567,592,596,618,625,641,644,660,663,666,731,740,746,759,789,800,816,838,856,865,874,877,880,883,888,895,898,901,908,952,964,976,986,995,1003,1007,1014,1024,1027,1033,1036,1042,1045,1051,1058,1070-1071,1073,1101
+  s_6389df0ed46580::t_ee8507dae1196f 121
+  s_6389df0ed46580::t_9875d66d2e5550 3
+backend/internal/middleware/query.go
+  s_6389df0ed46580::t_1058bd2b2fb8c8 73-78,215,219
+package.json
+  s_6389df0ed46580::t_2bc00dad66c078 2,10,22
+  s_6389df0ed46580::t_9b583eb3d9e897 11-12,14-15
+backend/internal/store/d1/accounts.go
+  s_6389df0ed46580::t_5542da00de9d20 15,24
+  s_6389df0ed46580::t_fe9d5c005e54ca 1-14,16-23,25-27
+frontend/app/auth/callback/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 28
+  s_6389df0ed46580::t_dc9b4dda89da74 7
+backend/internal/middleware/analytics.go
+  s_6389df0ed46580::t_ee8507dae1196f 156
+frontend/lib/schemas-manifest.ts
+  s_6389df0ed46580::t_2bc00dad66c078 2
+.gitignore
+  s_6389df0ed46580::t_5d3fc2901a9a06 278-280
+backend/internal/app/platform.go
+  s_6389df0ed46580::t_6a7f3d631a6e32 1-44
+backend/TEST_COVERAGE.md
+  s_6389df0ed46580::t_2bc00dad66c078 3
+backend/wrangler.jsonc
+  s_6389df0ed46580::t_9875d66d2e5550 3-4,7-9,16-17,20
+  s_6389df0ed46580::t_5d3fc2901a9a06 1-2,5-6,10,12-15,18-19,21
+  s_6389df0ed46580::t_602b813ac733bc 11
+shared/scripts/generate-types.js
+  s_6389df0ed46580::t_2bc00dad66c078 106
+backend/internal/handlers/user.go
+  s_6389df0ed46580::t_4a917ff5bce2d0 4,6-7,19-27,30-35,38-43,46-47,57,80,85-87,89-90,92-102,105-108,112,123,137,157,162-164,167,169,172,187-188,192,202,219-220,224,243-249,252,261,267,279,299-307,309,311-312,314-316,328-332,366-368,372-427
+  s_6389df0ed46580::t_6a7f3d631a6e32 9,11
+frontend/app/llms.txt/route.ts
+  s_6389df0ed46580::t_2bc00dad66c078 3,9-13,17,24,27,31,37,40,43,46,49,52,55,147,159,167,173
+CONTRIBUTING.md
+  s_6389df0ed46580::t_2bc00dad66c078 1,3,209,321
+DEPLOYMENT.md
+  s_6389df0ed46580::t_dd3b43dcf83a3d 1,3,5,7-8,10,39,41-43,45,52,54,56-57,59-65,71-72
+  s_6389df0ed46580::t_d1df89e04ad3c5 35-37,48,68
+  s_6389df0ed46580::t_9875d66d2e5550 51
+  s_6389df0ed46580::t_0d49b262093daf 12,14-17,19-22,24-26,28,30-31,33-34,75,77-82
+frontend/components/AuthProvider.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 16,42
+  s_6389df0ed46580::t_dc9b4dda89da74 6-7
+frontend/wrangler.jsonc
+  s_6389df0ed46580::t_2bc00dad66c078 3-6
+frontend/components/UmamiAnalytics.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 11,81
+backend/internal/handlers/accounts.go
+  s_6389df0ed46580::t_5d3fc2901a9a06 1-63
+backend/internal/app/router.go
+  s_6389df0ed46580::t_42154bd17e0c4f 29-44
+  s_6389df0ed46580::t_ee8507dae1196f 82-85
+  s_6389df0ed46580::t_83b29283a1f4b3 1-28,45-70,72,74-81,86-319
+  s_6389df0ed46580::t_2bc00dad66c078 71,73
+backend/internal/store/d1/templates.go
+  s_6389df0ed46580::t_5542da00de9d20 1-84
+backend/internal/store/apikeys.go
+  s_6389df0ed46580::t_ccbcdea9b10281 4,16-17,38-43,48-49,56,82,92,99,124-125,142,161,179,188
+frontend/app/dashboard/templates/page.tsx
+  s_6389df0ed46580::t_dc9b4dda89da74 6-7
+  s_6389df0ed46580::t_2bc00dad66c078 10,14
+frontend/app/llms-full.txt/route.ts
+  s_6389df0ed46580::t_2bc00dad66c078 11,19-20,22,27,41,47,51,55,65
+CHANGELOG.md
+  s_6389df0ed46580::t_2bc00dad66c078 110,124,146,196-199
+backend/internal/store/models.go
+  s_6389df0ed46580::t_ccbcdea9b10281 3-10,46
+frontend/lib/api.ts
+  s_6389df0ed46580::t_2bc00dad66c078 8,20
+frontend/app/layout.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 26
+  s_6389df0ed46580::t_ee8507dae1196f 25
+backend/internal/store/d1/keys.go
+  s_6389df0ed46580::t_5542da00de9d20 1-75
+frontend/app/templates/[id]/TemplateDetailClient.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 25,84
+  s_6389df0ed46580::t_dc9b4dda89da74 22-23
+frontend/app/dashboard/templates/new/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 12
+  s_6389df0ed46580::t_dc9b4dda89da74 6,8
+frontend/app/login/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 38
+backend/internal/static/assets.go
+  s_6389df0ed46580::t_cb0d51e2f66173 5,8-9,11-12,14-17,20-23
+frontend/app/resources/[resource]/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 37,40,46,53-54
+backend/internal/handlers/template_access.go
+  s_6389df0ed46580::t_c7eada7c63f4bd 67,160-163,171-177,179,184,187-195,198,204,208-210,215,219-220,222-223
+  s_6389df0ed46580::t_6a7f3d631a6e32 4,16-20,22-24,28-34,51,80-85,150,214
+  s_6389df0ed46580::t_1058bd2b2fb8c8 178,180,185-186
+backend/cmd/worker/main.go
+  s_6389df0ed46580::t_64b0adc45ff996 17,34-36,38
+  s_6389df0ed46580::t_d24cfd1cb5a9c9 37
+  s_6389df0ed46580::t_5d3fc2901a9a06 1-13,15-16,18-32,46-48
+  s_6389df0ed46580::t_6a7f3d631a6e32 39-45
+  s_6389df0ed46580::t_fe9d5c005e54ca 14,33
+backend/cmd/server/main.go
+  s_6389df0ed46580::t_6a7f3d631a6e32 49,92-94,269-270
+  s_6389df0ed46580::t_83b29283a1f4b3 11,33-44,198,224-231
+frontend/app/docs/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 30,32,34,36-38,190,225,235,238,241,244,247,282,292,298,326,355,358,368,371,374,386,401,412,426-427,448,454,509,514,518,529,536,541,558,577,666,674,694,702,708,722,732,736,740
+frontend/app/templates/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 5,9,11-12
+frontend/components/Footer.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 8,18
+backend/TEST_SUMMARY.md
+  s_6389df0ed46580::t_2bc00dad66c078 1,25,416
+frontend/components/ResourceDocumentation.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 30
+backend/internal/store/d1/query.go
+  s_6389df0ed46580::t_5542da00de9d20 1-80
+backend/internal/handlers/dynamic.go
+  s_6389df0ed46580::t_1058bd2b2fb8c8 67-76,78,613
+  s_6389df0ed46580::t_8da600c3fb0f66 614
+frontend/components/TemplatePlayground.tsx
+  s_6389df0ed46580::t_dc9b4dda89da74 21
+  s_6389df0ed46580::t_2bc00dad66c078 25
+frontend/package.json
+  s_6389df0ed46580::t_2bc00dad66c078 2,4,7-8,18
+frontend/public/robots.txt
+  s_6389df0ed46580::t_2bc00dad66c078 4,17-18
+backend/worker/migrations/0001_users.sql
+  s_6389df0ed46580::t_5d3fc2901a9a06 1-7
+frontend/app/playground/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 5
+frontend/app/templates/[id]/page.tsx
+  s_6389df0ed46580::t_dc9b4dda89da74 2
+  s_6389df0ed46580::t_2bc00dad66c078 14,17,19,22-24,29
+backend/cmd/server/main_test.go
+  s_6389df0ed46580::t_2bc00dad66c078 16,18
+backend/worker/worker.test.mjs
+  s_6389df0ed46580::t_2bc00dad66c078 16,21,35,48,50,53,64,225
+  s_6389df0ed46580::t_602b813ac733bc 1-3,5-14,28-34,36-39,76-77,80-86,94,96-106,110-116,219-222
+  s_6389df0ed46580::t_42154bd17e0c4f 78-79
+  s_6389df0ed46580::t_a5aca10370cd55 15,117,119-218
+  s_6389df0ed46580::t_fe9d5c005e54ca 61-63,65-75
+  s_6389df0ed46580::t_948d38ed15d607 4,17-20,22,26-27,40-47,49,51-52,54-60,95,107-109,118,223-224,226-229,234-266
+  s_6389df0ed46580::t_96ef2dfcebd41e 23-25
+  s_6389df0ed46580::t_f987c34dbdea19 87-93,230-233
+backend/internal/store/templates.go
+  s_6389df0ed46580::t_ccbcdea9b10281 4,34-42,59,130,164,178,200,215,234,270,281,299-302,306-307,314,318-320
+frontend/app/dashboard/templates/[id]/page.tsx
+  s_6389df0ed46580::t_dc9b4dda89da74 6,8
+  s_6389df0ed46580::t_2bc00dad66c078 18
+frontend/app/templates/ExploreTemplatesClient.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 13,23,159
+  s_6389df0ed46580::t_dc9b4dda89da74 7-8
+frontend/app/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 31
+frontend/app/playground/[resource]/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 38,41,47,54-55
+backend/.env.example
+  s_6389df0ed46580::t_5d3fc2901a9a06 9,18
+frontend/app/sitemap.html/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 7-8,38,62,171,177
+frontend/lib/sitemap.ts
+  s_6389df0ed46580::t_2bc00dad66c078 30
+frontend/app/dashboard/api-keys/page.tsx
+  s_6389df0ed46580::t_dc9b4dda89da74 5-6
+  s_6389df0ed46580::t_2bc00dad66c078 31-32
+railway.toml
+  s_6389df0ed46580::t_2bc00dad66c078 1,44
+frontend/lib/lemock-api.ts
+  s_6389df0ed46580::t_dc9b4dda89da74 2,22,26,32,36,40,44,52,58,66,70,78,82
+frontend/app/dashboard/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 13-14,104
+  s_6389df0ed46580::t_c7eada7c63f4bd 105-106
+  s_6389df0ed46580::t_dc9b4dda89da74 6-7
+frontend/Dockerfile
+  s_6389df0ed46580::t_8ffcf80195e507 34
+.github/workflows/build.yml
+  s_6389df0ed46580::t_9b583eb3d9e897 133-144,154-192
+  s_6389df0ed46580::t_1e92024ae3a7fd 78-99,101-103
+  s_6389df0ed46580::t_2bc00dad66c078 100,129,132
+  s_6389df0ed46580::t_d1df89e04ad3c5 145-153
+shared/package.json
+  s_6389df0ed46580::t_2bc00dad66c078 2,5
+frontend/app/resources/page.tsx
+  s_6389df0ed46580::t_2bc00dad66c078 4
+backend/README.md
+  s_6389df0ed46580::t_1e92024ae3a7fd 7-17,20-27,29-30,41
+  s_6389df0ed46580::t_9875d66d2e5550 31,42,44-45,48-49
+  s_6389df0ed46580::t_c7eada7c63f4bd 32-40
+  s_6389df0ed46580::t_0d49b262093daf 144
+  s_6389df0ed46580::t_2bc00dad66c078 1,5,18-19,28,139
+  s_6389df0ed46580::t_98337ce726d37e 43,46-47,50
+  s_6389df0ed46580::t_4d46e9b0a207ff 6
+backend/internal/auth/nube.go
+  s_6389df0ed46580::t_f987c34dbdea19 36,54
+  s_6389df0ed46580::t_64b0adc45ff996 27-32,61-62
+  s_6389df0ed46580::t_4c5ff9be352608 63
+justfile
+  s_6389df0ed46580::t_8ffcf80195e507 34
+backend/go.mod
+  s_6389df0ed46580::t_602b813ac733bc 13
+backend/worker/entry.mjs
+  s_6389df0ed46580::t_5d3fc2901a9a06 1-3,5-6,30-31,33-34
+  s_6389df0ed46580::t_42154bd17e0c4f 4,32
+  s_6389df0ed46580::t_d24cfd1cb5a9c9 8-11
+  s_6389df0ed46580::t_5542da00de9d20 13-29
+  s_6389df0ed46580::t_64b0adc45ff996 7,12
+backend/go.sum
+  s_6389df0ed46580::t_b5388171b3ade0 25-26
+frontend/types/lemock.ts
+  s_6389df0ed46580::t_b839a16031f2a3 1,8,16,31
+pnpm-lock.yaml
+  s_6389df0ed46580::t_941fa10f12a3e5 15-19,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "041603093aca7be67ef6b8a444a2fb2c1c7d6ed3",
+  "prompts": {},
+  "sessions": {
+    "s_6389df0ed46580": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26a3e-03e9-7cc1-b407-b6284dc941bc",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
