@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 export const metadata: Metadata = {
-  title: 'Playground - API Mockly',
+  title: 'Playground - LeMock',
   description: 'Interactive API testing playground with utilities for echo testing, status codes, delays, middleware, and chaos engineering.',
 }
 

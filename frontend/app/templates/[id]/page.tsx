@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getPublicTemplate } from '@/lib/mockly-api'
+import { getPublicTemplate } from '@/lib/lemock-api'
 import { TemplateDetailClient } from './TemplateDetailClient'
 
 export async function generateMetadata({
@@ -11,22 +11,22 @@ export async function generateMetadata({
   try {
     const { template } = await getPublicTemplate(id)
     return {
-      title: `${template.name} | Mockly Templates`,
+      title: `${template.name} | LeMock Templates`,
       description:
         template.description ||
-        `Explore the ${template.name} template on Mockly — free mock API for testing and development.`,
+        `Explore the ${template.name} template on LeMock — free mock API for testing and development.`,
       openGraph: {
-        title: `${template.name} | Mockly Templates`,
+        title: `${template.name} | LeMock Templates`,
         description:
           template.description ||
-          `Explore the ${template.name} template on Mockly. Free mock API for developers.`,
-        url: `https://www.mockly.codes/templates/${id}`,
-        siteName: 'Mockly',
+          `Explore the ${template.name} template on LeMock. Free mock API for developers.`,
+        url: `https://www.lemock.dev/templates/${id}`,
+        siteName: 'LeMock',
         type: 'website',
       },
     }
   } catch {
-    return { title: 'Template | Mockly' }
+    return { title: 'Template | LeMock' }
   }
 }
 

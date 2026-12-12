@@ -5,7 +5,7 @@ export const getApiUrl = () => {
   if (typeof window !== 'undefined') {
     // Production: use the deployed backend
     if (window.location.hostname !== 'localhost') {
-      return 'https://api.mockly.codes';
+      return 'https://api.lemock.dev';
     }
     // Local dev: use separate API server
     return 'http://localhost:8080';
@@ -17,7 +17,7 @@ export const getApiUrl = () => {
   }
 
   return process.env.NODE_ENV === 'production'
-    ? 'https://api.mockly.codes' // Production backend
+    ? 'https://api.lemock.dev' // Production backend
     : 'http://localhost:8080'; // Local dev API server
 };
 

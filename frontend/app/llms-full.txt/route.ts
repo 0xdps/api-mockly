@@ -8,7 +8,7 @@ const TEMPLATE_API_ADDENDUM = `
 
 ## User Template API
 
-In addition to the 100+ built-in public resources, Mockly supports user-created templates.
+In addition to the 100+ built-in public resources, LeMock supports user-created templates.
 
 ### What are Templates?
 
@@ -16,15 +16,15 @@ Templates are custom JSON schemas created by users that define the shape of the 
 
 ### Creating Templates
 
-1. Sign in at https://www.mockly.codes
-2. Go to https://www.mockly.codes/dashboard/templates/new
+1. Sign in at https://www.lemock.dev
+2. Go to https://www.lemock.dev/dashboard/templates/new
 3. Define a JSON Schema with your desired fields
-4. Generate an API key at https://www.mockly.codes/dashboard/api-keys
+4. Generate an API key at https://www.lemock.dev/dashboard/api-keys
 
 ### Template Endpoint
 
 \`\`\`
-GET https://api.mockly.codes/t/{templateId}
+GET https://api.lemock.dev/t/{templateId}
 Authorization: Bearer <api-key>
 \`\`\`
 
@@ -38,21 +38,21 @@ All the same query parameters (pagination, sorting, search, filtering, field sel
 
 # Access the template
 curl -H "Authorization: Bearer mk_your_key_here" \\
-  "https://api.mockly.codes/t/your-template-id?limit=5&sort=score&order=desc"
+  "https://api.lemock.dev/t/your-template-id?limit=5&sort=score&order=desc"
 \`\`\`
 
 ### Template Visibility
 
 - **Private** — Only accessible with your own API key
-- **Public** — Accessible with any Mockly API key (\`mak_\` prefix)
+- **Public** — Accessible with any LeMock API key (\`mak_\` prefix)
 
 ### Explore Public Templates
 
-Browse community templates at: https://www.mockly.codes/templates
+Browse community templates at: https://www.lemock.dev/templates
 
 ---
 
-*This document was generated from the Mockly API source. For interactive documentation, visit https://www.mockly.codes/docs*
+*This document was generated from the LeMock API source. For interactive documentation, visit https://www.lemock.dev/docs*
 `
 
 export async function GET() {
@@ -62,7 +62,7 @@ export async function GET() {
     const docPath = join(process.cwd(), '..', 'backend', 'API_DOCUMENTATION.md')
     content = readFileSync(docPath, 'utf-8')
   } catch {
-    content = '# Mockly API — Full Documentation\n\nSee https://www.mockly.codes/docs for the full reference.\n'
+    content = '# LeMock API — Full Documentation\n\nSee https://www.lemock.dev/docs for the full reference.\n'
   }
 
   return new NextResponse(content + TEMPLATE_API_ADDENDUM, {

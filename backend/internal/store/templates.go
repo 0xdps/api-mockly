@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"fmt"
 	"regexp"
 	"time"
@@ -30,7 +31,15 @@ func ValidateSlug(slug string) error {
 }
 
 // Create inserts a new template. Slug uniqueness per user is enforced.
-func (t *Templates) Create(tmpl *Template) (*Template, error) {
+func (t *Templates) Create(ctx context.Context, tmpl *Template) (*Template, error) {
+	count, err := t.CountByUser(tmpl.UserID)
+	if err != nil {
+		return nil, err
+	}
+	if count >= FreeTierMaxTemplates {
+		return nil, ErrTemplateLimit
+	}
+
 	if err := ValidateSlug(tmpl.Slug); err != nil {
 		return nil, err
 	}
@@ -47,7 +56,7 @@ func (t *Templates) Create(tmpl *Template) (*Template, error) {
 		return nil, fmt.Errorf("templates.Create slug check: %w", err)
 	}
 	if len(exists.Rows) > 0 {
-		return nil, fmt.Errorf("a template with slug %q already exists", tmpl.Slug)
+		return nil, ErrTemplateSlug
 	}
 
 	now := time.Now().UTC().Format(time.RFC3339)
@@ -118,7 +127,7 @@ func (t *Templates) CreateFeatured(tmpl *Template) (*Template, error) {
 }
 
 // GetBySlug returns the featured template matching slug (for /v1/{slug} public access).
-func (t *Templates) GetBySlug(slug string) (*Template, error) {
+func (t *Templates) GetBySlug(ctx context.Context, slug string) (*Template, error) {
 	rows, err := t.db.Query(
 		`SELECT id, user_id, name, slug, description, visibility, type,
 		        COALESCE(base_schema,'') as base_schema, schema_json, is_featured, created_at, updated_at
@@ -152,7 +161,7 @@ func (t *Templates) CountFeatured() (int, error) {
 }
 
 // ListByUser returns all templates owned by a user.
-func (t *Templates) ListByUser(userID string) ([]Template, error) {
+func (t *Templates) ListByUser(ctx context.Context, userID string) ([]Template, error) {
 	rows, err := t.db.Query(
 		`SELECT id, user_id, name, slug, description, visibility, type,
 		        COALESCE(base_schema,'') as base_schema, schema_json, is_featured, created_at, updated_at
@@ -166,7 +175,7 @@ func (t *Templates) ListByUser(userID string) ([]Template, error) {
 }
 
 // CountPublic returns the total number of public templates.
-func (t *Templates) CountPublic() (int, error) {
+func (t *Templates) CountPublic(ctx context.Context) (int, error) {
 	rows, err := t.db.Query(
 		`SELECT COUNT(*) as total FROM templates WHERE visibility = 'public'`,
 		[]any{},
@@ -188,7 +197,7 @@ func (t *Templates) CountPublic() (int, error) {
 }
 
 // ListPublic returns all public templates (for discovery).
-func (t *Templates) ListPublic(limit, offset int) ([]Template, error) {
+func (t *Templates) ListPublic(ctx context.Context, limit, offset int) ([]Template, error) {
 	rows, err := t.db.Query(
 		`SELECT id, user_id, name, slug, description, visibility, type,
 		        COALESCE(base_schema,'') as base_schema, schema_json, is_featured, created_at, updated_at
@@ -203,7 +212,7 @@ func (t *Templates) ListPublic(limit, offset int) ([]Template, error) {
 }
 
 // GetByID returns a template by its UUID.
-func (t *Templates) GetByID(id string) (*Template, error) {
+func (t *Templates) GetByID(ctx context.Context, id string) (*Template, error) {
 	rows, err := t.db.Query(
 		`SELECT id, user_id, name, slug, description, visibility, type,
 		        COALESCE(base_schema,'') as base_schema, schema_json, is_featured, created_at, updated_at
@@ -222,7 +231,7 @@ func (t *Templates) GetByID(id string) (*Template, error) {
 
 // GetPublicByID returns a template by ID only if it is publicly visible
 // (visibility='public' or is_featured=1). Used by the unauthenticated detail endpoint.
-func (t *Templates) GetPublicByID(id string) (*Template, error) {
+func (t *Templates) GetPublicByID(ctx context.Context, id string) (*Template, error) {
 	rows, err := t.db.Query(
 		`SELECT id, user_id, name, slug, description, visibility, type,
 		        COALESCE(base_schema,'') as base_schema, schema_json, is_featured, created_at, updated_at
@@ -258,7 +267,7 @@ func (t *Templates) GetByUserSlug(userID, slug string) (*Template, error) {
 }
 
 // Update replaces mutable fields of a template.
-func (t *Templates) Update(id, userID string, patch map[string]any) (*Template, error) {
+func (t *Templates) Update(ctx context.Context, id, userID string, patch map[string]any) (*Template, error) {
 	if schemaJSON, ok := patch["schema_json"].(string); ok && len(schemaJSON) > 65536 {
 		return nil, fmt.Errorf("schema_json exceeds 64 KB limit")
 	}
@@ -269,7 +278,7 @@ func (t *Templates) Update(id, userID string, patch map[string]any) (*Template, 
 	}
 
 	now := time.Now().UTC().Format(time.RFC3339)
-	_, err := t.db.Exec(
+	result, err := t.db.Exec(
 		`UPDATE templates SET
 		   name        = COALESCE(?, name),
 		   slug        = COALESCE(?, slug),
@@ -287,22 +296,28 @@ func (t *Templates) Update(id, userID string, patch map[string]any) (*Template, 
 	if err != nil {
 		return nil, fmt.Errorf("templates.Update: %w", err)
 	}
-	return t.GetByID(id)
+	if result.RowsAffected == 0 {
+		return nil, nil
+	}
+	return t.GetByID(ctx, id)
 }
 
 // Delete removes a template owned by userID. Featured templates cannot be deleted.
-func (t *Templates) Delete(id, userID string) error {
-	tmpl, err := t.GetByID(id)
+func (t *Templates) Delete(ctx context.Context, id, userID string) error {
+	tmpl, err := t.GetByID(ctx, id)
 	if err != nil {
 		return err
 	}
 	if tmpl != nil && tmpl.IsFeatured {
 		return fmt.Errorf("cannot delete a featured template")
 	}
-	_, err = t.db.Exec(
+	result, err := t.db.Exec(
 		`DELETE FROM templates WHERE id = ? AND user_id = ?`,
 		[]any{id, userID},
 	)
+	if err == nil && result.RowsAffected == 0 {
+		return ErrNotFound
+	}
 	return err
 }
 

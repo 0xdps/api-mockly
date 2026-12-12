@@ -1,6 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "api-mockly",
+  "name": "lemock-frontend",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.lemock.dev", "custom_domain": true }],
   // 0xlabs-space. Required so non-interactive Workers Builds can select an account.
   "account_id": "532cea73d241b8513e953d361cc25176",
   "compatibility_date": "2026-05-02",

@@ -31,7 +31,7 @@ ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_NUBE_GATEWAY_URL
 ARG NEXT_PUBLIC_NUBE_APP_ID
 
-RUN pnpm --filter @api-mockly/shared generate-types
+RUN pnpm --filter @lemock/shared generate-types
 RUN cd frontend && pnpm build
 
 # ── runner stage ──────────────────────────────────────────────────────────────

@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -24,7 +25,8 @@ func SessionMiddleware(nube *NubeClient, rdb *redis.Client) func(http.Handler) h
 
 			user, err := resolveSession(r.Context(), nube, rdb, token)
 			if err != nil {
-				respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "auth service error"})
+				log.Printf("NubeAuth session validation failed: %v", err)
+				respondJSON(w, http.StatusBadGateway, map[string]string{"error": "auth service error"})
 				return
 			}
 			if user == nil {
@@ -32,19 +34,24 @@ func SessionMiddleware(nube *NubeClient, rdb *redis.Client) func(http.Handler) h
 				return
 			}
 
+			w.Header().Set("Cache-Control", "no-store")
 			next.ServeHTTP(w, r.WithContext(WithNubeUser(r.Context(), user)))
 		})
 	}
 }
 
-// APIKeyMiddleware validates an API key sent via X-API-Key header or ?api_key= query param.
+type APIKeyLookup interface {
+	GetByRawKey(context.Context, string) (*store.APIKey, error)
+}
+
+// APIKeyMiddleware validates an API key sent via X-API-Key or Authorization.
 // Unauthenticated requests receive a 401.
-func APIKeyMiddleware(keys *store.APIKeys, rdb *redis.Client) func(http.Handler) http.Handler {
+func APIKeyMiddleware(keys APIKeyLookup, rdb *redis.Client) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			raw := extractAPIKey(r)
 			if raw == "" {
-				respondUnauth(w, "missing API key — provide X-API-Key header or ?api_key= param")
+				respondUnauth(w, "missing API key — provide X-API-Key or Authorization: Bearer")
 				return
 			}
 
@@ -58,9 +65,7 @@ func APIKeyMiddleware(keys *store.APIKeys, rdb *redis.Client) func(http.Handler)
 				return
 			}
 
-			// Touch last_used_at asynchronously so it doesn't add latency
-			go keys.TouchLastUsed(apiKey.KeyID)
-
+			w.Header().Set("Cache-Control", "no-store")
 			next.ServeHTTP(w, r.WithContext(WithAPIKey(r.Context(), apiKey)))
 		})
 	}
@@ -80,12 +85,12 @@ func extractAPIKey(r *http.Request) string {
 	if k := r.Header.Get("X-API-Key"); k != "" {
 		return k
 	}
-	return r.URL.Query().Get("api_key")
+	return extractBearer(r)
 }
 
 // resolveSession checks Redis first (30 s TTL) then calls nube-auth.
 func resolveSession(ctx context.Context, nube *NubeClient, rdb *redis.Client, token string) (*NubeUser, error) {
-	cacheKey := "session:" + token[:min(len(token), 64)]
+	cacheKey := "session:" + store.HashKey(token)
 
 	if rdb != nil {
 		if cached, err := rdb.Get(ctx, cacheKey).Result(); err == nil {
@@ -109,9 +114,9 @@ func resolveSession(ctx context.Context, nube *NubeClient, rdb *redis.Client, to
 	return user, nil
 }
 
-// resolveAPIKey checks Redis first (60 s TTL) then queries MesaHub.
-func resolveAPIKey(ctx context.Context, keys *store.APIKeys, rdb *redis.Client, raw string) (*APIKeyContext, error) {
-	cacheKey := "apikey:" + raw[:min(len(raw), 64)]
+// resolveAPIKey checks Redis first (60 s TTL) then queries persistent storage.
+func resolveAPIKey(ctx context.Context, keys APIKeyLookup, rdb *redis.Client, raw string) (*APIKeyContext, error) {
+	cacheKey := "apikey:" + store.HashKey(raw)
 
 	if rdb != nil {
 		if cached, err := rdb.Get(ctx, cacheKey).Result(); err == nil {
@@ -122,7 +127,7 @@ func resolveAPIKey(ctx context.Context, keys *store.APIKeys, rdb *redis.Client, 
 		}
 	}
 
-	k, err := keys.GetByRawKey(raw)
+	k, err := keys.GetByRawKey(ctx, raw)
 	if err != nil || k == nil {
 		return nil, err
 	}
@@ -145,11 +150,4 @@ func respondJSON(w http.ResponseWriter, code int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(v)
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }

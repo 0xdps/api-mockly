@@ -1,58 +1,58 @@
 import { NextResponse } from 'next/server'
 
-const CONTENT = `# Mockly — Free Mock API Service
+const CONTENT = `# LeMock — Free Mock API Service
 
 > Schema-driven mock REST API providing realistic fake data for 100+ resources across 14 categories. No auth required for public endpoints. Free forever, no rate limits, CORS enabled.
 
 ## Links
 
-- Website: https://www.mockly.codes
-- Playground: https://www.mockly.codes/playground
-- Docs: https://www.mockly.codes/docs
-- Explore Templates: https://www.mockly.codes/templates
-- Full API Reference: https://www.mockly.codes/llms-full.txt
+- Website: https://www.lemock.dev
+- Playground: https://www.lemock.dev/playground
+- Docs: https://www.lemock.dev/docs
+- Explore Templates: https://www.lemock.dev/templates
+- Full API Reference: https://www.lemock.dev/llms-full.txt
 
 ## API Base URL
 
-https://api.mockly.codes
+https://api.lemock.dev
 
 ## Authentication
 
 Two tiers:
 
 1. **Public built-in resources** — No authentication required
-   \`GET https://api.mockly.codes/{resource}\`
+   \`GET https://api.lemock.dev/{resource}\`
 
 2. **User-created templates** — API key required
-   \`GET https://api.mockly.codes/t/{templateId}\`
+   \`GET https://api.lemock.dev/t/{templateId}\`
    Header: \`Authorization: Bearer <api-key>\`
 
 API keys start with \`mk_\` (personal) or \`mak_\` (public template access).
-Get API keys at: https://www.mockly.codes/dashboard/api-keys
+Get API keys at: https://www.lemock.dev/dashboard/api-keys
 
 ## Quick Start
 
 \`\`\`bash
 # List products (no auth required)
-curl "https://api.mockly.codes/products?limit=10"
+curl "https://api.lemock.dev/products?limit=10"
 
 # Search users
-curl "https://api.mockly.codes/users?q=john&limit=5"
+curl "https://api.lemock.dev/users?q=john&limit=5"
 
 # Filter with operators
-curl "https://api.mockly.codes/products?category=Electronics&price<500"
+curl "https://api.lemock.dev/products?category=Electronics&price<500"
 
 # Sort descending
-curl "https://api.mockly.codes/products?sort=price&order=desc"
+curl "https://api.lemock.dev/products?sort=price&order=desc"
 
 # Select fields only
-curl "https://api.mockly.codes/products?fields=id,name,price&limit=20"
+curl "https://api.lemock.dev/products?fields=id,name,price&limit=20"
 
 # Locale-aware data (Indian users)
-curl "https://api.mockly.codes/users?locale=en-IN&limit=5"
+curl "https://api.lemock.dev/users?locale=en-IN&limit=5"
 
 # User template (API key required)
-curl -H "Authorization: Bearer mk_your_key" "https://api.mockly.codes/t/template-id"
+curl -H "Authorization: Bearer mk_your_key" "https://api.lemock.dev/t/template-id"
 \`\`\`
 
 ## Endpoint Patterns
@@ -144,7 +144,7 @@ Response headers: \`X-Cache\` (HIT/MISS/BYPASS), \`X-Total-Count\`, \`X-Request-
 **productivity** — tasks, projects, notes, todos, events, tickets
 **reference** — faqs, quotes, languages
 
-## What Mockly Cannot Do
+## What LeMock Cannot Do
 
 - Data is not persisted — POST/PUT/PATCH/DELETE accept requests but don't modify stored state
 - No querying across multiple resources in one call
@@ -156,7 +156,7 @@ Response headers: \`X-Cache\` (HIT/MISS/BYPASS), \`X-Total-Count\`, \`X-Request-
 
 JavaScript:
 \`\`\`javascript
-const res = await fetch('https://api.mockly.codes/products?limit=10&sort=price&order=asc')
+const res = await fetch('https://api.lemock.dev/products?limit=10&sort=price&order=asc')
 const { data, pagination } = await res.json()
 console.log(\`Got \${data.length} of \${pagination.total} products\`)
 \`\`\`
@@ -164,13 +164,13 @@ console.log(\`Got \${data.length} of \${pagination.total} products\`)
 Python:
 \`\`\`python
 import requests
-r = requests.get('https://api.mockly.codes/products', params={'q': 'laptop', 'limit': 5})
+r = requests.get('https://api.lemock.dev/products', params={'q': 'laptop', 'limit': 5})
 print(r.json()['data'])
 \`\`\`
 
 Go:
 \`\`\`go
-resp, _ := http.Get("https://api.mockly.codes/products?limit=10")
+resp, _ := http.Get("https://api.lemock.dev/products?limit=10")
 defer resp.Body.Close()
 body, _ := io.ReadAll(resp.Body)
 fmt.Println(string(body))

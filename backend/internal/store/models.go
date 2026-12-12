@@ -1,5 +1,13 @@
 package store
 
+import "errors"
+
+var (
+	ErrNotFound      = errors.New("record not found")
+	ErrTemplateLimit = errors.New("template limit reached")
+	ErrTemplateSlug  = errors.New("a template with this slug already exists")
+)
+
 // SystemUserID is the user_id used for all seeded official (featured) templates.
 const SystemUserID = "system"
 
@@ -35,7 +43,7 @@ type APIKey struct {
 	ID         string  `json:"id"`
 	UserID     string  `json:"user_id"`
 	Name       string  `json:"name"`
-	KeyHash    string  `json:"key_hash"`
+	KeyHash    string  `json:"-"`
 	KeyPrefix  string  `json:"key_prefix"`
 	Type       string  `json:"type"`   // "access" | "personal"
 	Status     string  `json:"status"` // "active" | "revoked"

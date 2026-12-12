@@ -3,15 +3,15 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuthContext } from '@/components/AuthProvider'
-import { listMyTemplates, deleteTemplate } from '@/lib/mockly-api'
-import type { MocklyTemplate } from '@/types/mockly'
+import { listMyTemplates, deleteTemplate } from '@/lib/lemock-api'
+import type { LeMockTemplate } from '@/types/lemock'
 import { Plus, Globe, Lock, Trash2, Pencil, FileCode2, ArrowRight } from 'lucide-react'
 
-const API_BASE = 'https://api.mockly.codes/v1'
+const API_BASE = 'https://api.lemock.dev/v1'
 
 export default function TemplatesPage() {
   const { token } = useAuthContext()
-  const [templates, setTemplates] = useState<MocklyTemplate[]>([])
+  const [templates, setTemplates] = useState<LeMockTemplate[]>([])
   const [loading, setLoading] = useState(true)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 

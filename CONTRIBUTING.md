@@ -1,6 +1,6 @@
-# Contributing to Mockly
+# Contributing to LeMock
 
-Thank you for your interest in contributing to Mockly! 🎉
+Thank you for your interest in contributing to LeMock! 🎉
 
 ## How to Contribute
 
@@ -206,7 +206,7 @@ api-mockly/
    curl 'http://localhost:8080/users?limit=5'
 
    # Or test production API
-   curl 'https://api.mockly.codes/users?limit=5'
+   curl 'https://api.lemock.dev/users?limit=5'
    ```
 
 4. **Submit PR:**
@@ -318,4 +318,4 @@ By contributing, you agree that your contributions will be licensed under the MI
 
 ---
 
-Thank you for contributing to Mockly! 🚀
+Thank you for contributing to LeMock! 🚀

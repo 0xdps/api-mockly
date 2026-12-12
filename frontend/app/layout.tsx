@@ -22,7 +22,8 @@ const mono = IBM_Plex_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Mockly - Schema-Driven Mock API',
+  icons: { icon: '/favicon.png', apple: '/favicon.png' },
+  title: 'LeMock - Schema-Driven Mock API',
   description: 'Free mock API service with realistic data. Schema-driven, instantly available, perfect for prototyping and testing.',
   keywords: ['mock api', 'fake data', 'rest api', 'json api', 'testing', 'prototyping'],
 }

@@ -70,8 +70,12 @@ func PaginationMiddleware(next http.Handler) http.Handler {
 				offset = o
 			}
 		} else {
-			// Calculate offset from page
-			offset = (page - 1) * limit
+			// Saturate offsets that would overflow an int.
+			if page-1 > math.MaxInt/limit {
+				offset = math.MaxInt
+			} else {
+				offset = (page - 1) * limit
+			}
 		}
 
 		params := &PaginationParams{
@@ -208,16 +212,11 @@ func NewPaginatedResponse(data interface{}, params *PaginationParams, total int)
 
 // ApplyPagination applies pagination to a slice
 func ApplyPagination(items []map[string]interface{}, params *PaginationParams) []map[string]interface{} {
-	start := params.Offset
-	end := start + params.Limit
-
+	start := max(0, params.Offset)
 	if start >= len(items) {
 		return []map[string]interface{}{}
 	}
-
-	if end > len(items) {
-		end = len(items)
-	}
+	end := start + min(params.Limit, len(items)-start)
 
 	return items[start:end]
 }

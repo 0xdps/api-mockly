@@ -275,3 +275,6 @@ $RECYCLE.BIN/
 !backend/TEST_COVERAGE.md
 !backend/TEST_SUMMARY.md
 !backend/API_DOCUMENTATION.md
+
+# Local Cloudflare Worker state
+.wrangler/

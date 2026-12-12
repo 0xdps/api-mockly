@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { useAuthContext } from '@/components/AuthProvider'
-import { getTemplate, updateTemplate } from '@/lib/mockly-api'
+import { getTemplate, updateTemplate } from '@/lib/lemock-api'
 import { TemplatePlayground } from '@/components/TemplatePlayground'
-import type { MocklyTemplate, TemplateVisibility } from '@/types/mockly'
+import type { LeMockTemplate, TemplateVisibility } from '@/types/lemock'
 import { ChevronDown } from 'lucide-react'
 
 const SLUG_RE = /^[a-z0-9-]{1,60}$/
@@ -15,7 +15,7 @@ export default function EditTemplatePage() {
   const router = useRouter()
   const params = useParams<{ id: string }>()
 
-  const [tmpl, setTmpl] = useState<MocklyTemplate | null>(null)
+  const [tmpl, setTmpl] = useState<LeMockTemplate | null>(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [visibility, setVisibility] = useState<TemplateVisibility>('private')

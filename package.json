@@ -1,5 +1,5 @@
 {
-  "name": "api-mockly",
+  "name": "lemock",
   "version": "1.0.0",
   "description": "Schema-driven mock API service with 100+ resources across 14 categories",
   "private": true,
@@ -7,18 +7,19 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "generate-types": "pnpm --filter @api-mockly/shared generate-types",
-    "deploy": "make deploy",
-    "deploy:api": "make deploy-api",
+    "generate-types": "pnpm --filter @lemock/shared generate-types",
+    "deploy": "pnpm run deploy:api && pnpm run deploy:frontend",
+    "deploy:api": "pnpm --filter @lemock/backend deploy",
     "lint": "turbo lint",
-    "type-check": "turbo type-check"
+    "type-check": "turbo type-check",
+    "deploy:frontend": "pnpm --filter @lemock/frontend build && pnpm --filter @lemock/frontend deploy"
   },
   "keywords": [
     "mock",
     "api",
     "fake-data",
     "json-schema",
-    "mockly"
+    "lemock"
   ],
   "author": "Devendra Pratap Singh",
   "license": "MIT",

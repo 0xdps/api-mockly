@@ -1,11 +1,11 @@
-// Mockly platform types — NOT auto-generated, do not overwrite
+// LeMock platform types — NOT auto-generated, do not overwrite
 
 export type TemplateVisibility = 'public' | 'private'
 export type TemplateType = 'custom' | 'fork'
 export type APIKeyType = 'personal' | 'access'
 export type APIKeyStatus = 'active' | 'revoked'
 
-export interface MocklyUser {
+export interface LeMockUser {
   id: string
   nube_id: string
   email: string
@@ -13,7 +13,7 @@ export interface MocklyUser {
   created_at: string
 }
 
-export interface MocklyTemplate {
+export interface LeMockTemplate {
   id: string
   user_id: string
   name: string
@@ -28,7 +28,7 @@ export interface MocklyTemplate {
   updated_at: string
 }
 
-export interface MocklyAPIKey {
+export interface LeMockAPIKey {
   id: string
   user_id: string
   name: string

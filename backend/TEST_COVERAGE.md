@@ -1,6 +1,6 @@
 # Backend Test Coverage Documentation
 
-This document provides a comprehensive overview of all test cases in the API-Mockly backend.
+This document provides a comprehensive overview of all test cases in the API-LeMock backend.
 
 **Last Updated:** December 11, 2025  
 **Test Framework:** Go's built-in `testing` package  

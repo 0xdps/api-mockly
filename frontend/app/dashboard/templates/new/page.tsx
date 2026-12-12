@@ -3,13 +3,13 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthContext } from '@/components/AuthProvider'
-import { createTemplate } from '@/lib/mockly-api'
+import { createTemplate } from '@/lib/lemock-api'
 import { schemasManifest } from '@/lib/schemas-manifest'
-import type { TemplateVisibility, TemplateType } from '@/types/mockly'
+import type { TemplateVisibility, TemplateType } from '@/types/lemock'
 import { ChevronDown, Globe, Lock, FileCode2, Zap, Copy, Check } from 'lucide-react'
 
 const SLUG_RE = /^[a-z0-9-]{1,60}$/
-const API_BASE = 'https://api.mockly.codes/v1'
+const API_BASE = 'https://api.lemock.dev/v1'
 
 const GENERATORS = [
   { annotation: 'x-generator: name.full', description: 'Full name', example: 'Alice Johnson' },

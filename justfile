@@ -31,7 +31,7 @@ env-copy:
 
 # Generate TypeScript types from shared schemas and sync to backend
 gen:
-    pnpm --filter @api-mockly/shared generate-types
+    pnpm --filter @lemock/shared generate-types
 
 # ── Local development ─────────────────────────────────────────────────────────
 

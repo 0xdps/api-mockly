@@ -4,7 +4,7 @@ import { Suspense } from 'react'
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { exchangeOAuthCode } from '@/lib/nube'
-import { syncUser } from '@/lib/mockly-api'
+import { syncUser } from '@/lib/lemock-api'
 
 function CallbackInner() {
   const router = useRouter()
@@ -25,7 +25,7 @@ function CallbackInner() {
         return
       }
 
-      // Sync user to Mockly backend
+      // Sync user to LeMock backend
       try {
         await syncUser(result.token)
       } catch {

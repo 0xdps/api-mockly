@@ -107,7 +107,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 📝 Comprehensive frontend documentation
 
 ### Changed
-- 🚀 Updated frontend to use production API (https://api.mockly.codes)
+- 🚀 Updated frontend to use production API (https://api.lemock.dev)
 - ⚡ Improved page load performance with SSR
 - 📚 Consolidated documentation into single comprehensive README per module
 - 🎨 Enhanced ResourceCard component for SSR compatibility
@@ -121,7 +121,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] - 2025-11-17
 
 ### Added
-- 🚀 Initial release of Mockly
+- 🚀 Initial release of LeMock
 - Schema-driven API with automatic endpoint generation
 - 6 default resources: users, posts, products, comments, todos, reviews
 - Go backend with chi router
@@ -143,7 +143,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Schema metadata: `/{resource}/meta`
 - Health check endpoint: `/`
 - Comprehensive error handling and validation
-- Production endpoint: https://api.mockly.codes
+- Production endpoint: https://api.lemock.dev
 
 ### Website Features
 - Server-side rendered pages for better SEO
@@ -193,9 +193,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Patch (0.0.X):** Bug fixes, backward compatible
 
 ### Links
-- [Website](https://www.mockly.codes)
-- [API](https://api.mockly.codes)
-- [Documentation](https://www.mockly.codes/docs)
-- [Playground](https://www.mockly.codes/playground)
+- [Website](https://www.lemock.dev)
+- [API](https://api.lemock.dev)
+- [Documentation](https://www.lemock.dev/docs)
+- [Playground](https://www.lemock.dev/playground)
 - [GitHub Repository](https://github.com/0xdps/api-mock)
 - [Issue Tracker](https://github.com/0xdps/api-mock/issues)

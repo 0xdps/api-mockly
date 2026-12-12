@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
-import { listPublicTemplates } from '@/lib/mockly-api'
-import type { MocklyTemplate } from '@/types/mockly'
+import { listPublicTemplates } from '@/lib/lemock-api'
+import type { LeMockTemplate } from '@/types/lemock'
 import { Globe, FileCode2, Search, ArrowRight, Loader2, Plus, Star, ExternalLink } from 'lucide-react'
 import { schemasManifest } from '@/lib/schemas-manifest'
 import { SchemaCircuit } from '@/components/motion/SchemaCircuit'
 
-const API_BASE = 'https://api.mockly.codes/v1'
+const API_BASE = 'https://api.lemock.dev/v1'
 const PAGE_SIZE = 24
 
 // Maps plural API slug (e.g. "carts") → singular schema name (e.g. "cart")
@@ -20,7 +20,7 @@ const resourceSlugToSchemaName = new Map(
 )
 
 export function ExploreTemplatesClient() {
-  const [templates, setTemplates] = useState<MocklyTemplate[]>([])
+  const [templates, setTemplates] = useState<LeMockTemplate[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
@@ -156,7 +156,7 @@ export function ExploreTemplatesClient() {
   )
 }
 
-function TemplateCard({ template: t }: { template: MocklyTemplate }) {
+function TemplateCard({ template: t }: { template: LeMockTemplate }) {
   const featuredEndpoint = t.is_featured ? `${API_BASE}/${t.slug}` : null
   const resourceName = resourceSlugToSchemaName.get(t.slug) ?? t.slug
   const detailHref = t.is_featured ? `/resources/${resourceName}` : `/templates/${t.id}`

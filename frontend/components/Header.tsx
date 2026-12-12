@@ -30,8 +30,8 @@ export function Header({ compact }: HeaderProps) {
       <a href="#content" className="skip-link">Skip to content</a>
       <nav aria-label="Primary" className={`flex items-center justify-between gap-4 py-3 ${compact ? 'px-4' : 'mx-auto max-w-6xl px-4'}`}>
         <Link href="/" data-umami-event="nav_h" data-umami-label="Header Home" className="flex items-center gap-2.5 text-white">
-          <Image src="/logo.svg" alt="" width={28} height={28} className="h-7 w-7" />
-          <span className="font-display text-xl tracking-tight">Mockly</span>
+          <Image src="/logo.png" alt="" width={28} height={28} className="h-7 w-7" />
+          <span className="font-display text-xl tracking-tight">LeMock</span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
