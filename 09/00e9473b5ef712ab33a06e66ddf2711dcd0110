@@ -1,0 +1,51 @@
+backend/cmd/server/main.go
+  s_4887df8f4d2cc0::t_1d6be576179812 171-175,212
+frontend/components/playground/StatusCodeGenerator.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 18,61,91,100
+frontend/components/playground/PlaygroundSidebar.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 45-46,72-73
+frontend/components/playground/EchoTester.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 6,60,120,129
+frontend/components/PlaygroundClient.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 20,120,148,160,174,619
+frontend/app/page.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 34,37
+frontend/components/playground/MiddlewareTester.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 18,103,148,155
+railway.toml
+  s_4887df8f4d2cc0::t_1d6be576179812 40-44
+frontend/components/ResourceCard.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 20,25,30,36-37,52-53
+backend/internal/middleware/analytics.go
+  s_4887df8f4d2cc0::t_1d6be576179812 8,12-13,16,18,22,25-27,30-36,39-42,65,69-73,78,97,107-120,128
+backend/.env.example
+  s_4887df8f4d2cc0::t_1d6be576179812 23-27
+frontend/components/Header.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 15-17,32,44,56
+frontend/components/playground/DelayTester.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 16,44,87,96,111
+frontend/app/layout.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 4,42
+frontend/components/DataflareAnalytics.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 1-53
+frontend/components/playground/ChaosTester.tsx
+  s_4887df8f4d2cc0::t_1d6be576179812 17,70,135,148
+frontend/lib/analytics.ts
+  s_4887df8f4d2cc0::t_1d6be576179812 1-8,12-21,26,30,32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0900e9473b5ef712ab33a06e66ddf2711dcd0110",
+  "prompts": {},
+  "sessions": {
+    "s_4887df8f4d2cc0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26fee-3247-7813-a87b-acd51c601f6a",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
