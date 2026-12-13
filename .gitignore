@@ -278,3 +278,8 @@ $RECYCLE.BIN/
 
 # Local Cloudflare Worker state
 .wrangler/
+
+# AI generated files
+.claude/
+.codex
+graphify-out/
