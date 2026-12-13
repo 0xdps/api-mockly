@@ -31,10 +31,10 @@ export default function Home() {
                 LeMock reads a JSON Schema, registers the resource, and returns realistic records. No account for the built-in catalog.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <Link href="/resources/product" data-umami-event="hero_pg" className="bg-action px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-600">
+                <Link href="/resources/product" data-glass-event="hero_product_opened" className="bg-action px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-600">
                   Open the product studio
                 </Link>
-                <Link href="/templates" data-umami-event="hero_tpl" className="border border-wire px-4 py-2.5 text-sm text-slate-200 hover:border-electric hover:text-white">
+                <Link href="/templates" data-glass-event="hero_templates_opened" className="border border-wire px-4 py-2.5 text-sm text-slate-200 hover:border-electric hover:text-white">
                   Browse {schemasManifest.length} schemas
                 </Link>
               </div>

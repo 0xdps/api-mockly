@@ -17,7 +17,7 @@ import {
   ClipboardList
 } from 'lucide-react'
 import { getApiUrl, apiClient } from '@/lib/api'
-import { trackUmamiEvent } from '@/lib/analytics'
+import { captureAnalyticsEvent } from '@/lib/analytics'
 
 const API_URL = getApiUrl()
 
@@ -117,7 +117,7 @@ export function PlaygroundClient({ resources, groups }: PlaygroundClientProps) {
   const groupUrl = resourceGroup ? buildUrl(true) : null
   
   const handleFetch = async () => {
-    trackUmamiEvent('pg_req_s', {
+    captureAnalyticsEvent('playground_request_started', {
       resource: selectedResource,
       group: resourceGroup || null,
       endpointType,
@@ -145,7 +145,7 @@ export function PlaygroundClient({ resources, groups }: PlaygroundClientProps) {
       setResponse(data)
       setRequestTime(duration)
 
-      trackUmamiEvent('pg_req_ok', {
+      captureAnalyticsEvent('playground_request_completed', {
         resource: selectedResource,
         endpointType,
         duration,
@@ -157,11 +157,10 @@ export function PlaygroundClient({ resources, groups }: PlaygroundClientProps) {
       setError(err.message)
       setRequestTime(duration)
 
-      trackUmamiEvent('pg_req_er', {
+      captureAnalyticsEvent('playground_request_failed', {
         resource: selectedResource,
         endpointType,
         duration,
-        message: err.message,
       })
     } finally {
       setLoading(false)
@@ -172,7 +171,7 @@ export function PlaygroundClient({ resources, groups }: PlaygroundClientProps) {
     if (!response) return
 
     navigator.clipboard.writeText(JSON.stringify(response, null, 2))
-    trackUmamiEvent('pg_rsp_cp', {
+    captureAnalyticsEvent('playground_response_copied', {
       resource: selectedResource,
       endpointType,
     })
@@ -617,7 +616,7 @@ function CodeSnippet({ title, code }: { title: string; code: string }) {
   
   const handleCopy = () => {
     navigator.clipboard.writeText(code)
-    trackUmamiEvent('pg_code_cp', {
+    captureAnalyticsEvent('playground_code_copied', {
       snippet: title,
     })
     setCopied(true)

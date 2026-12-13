@@ -13,7 +13,7 @@ import {
   Check
 } from 'lucide-react'
 import { getApiUrl, apiClient } from '@/lib/api'
-import { trackUmamiEvent } from '@/lib/analytics'
+import { captureAnalyticsEvent } from '@/lib/analytics'
 import { RequestResponseLayout } from './RequestResponseLayout'
 
 const API_URL = getApiUrl()
@@ -41,7 +41,7 @@ export function DelayTester() {
   }, [])
 
   const handleStart = async () => {
-    trackUmamiEvent('d_s', {
+    captureAnalyticsEvent('delay_test_started', {
       delay,
       testType,
     })
@@ -84,7 +84,7 @@ export function DelayTester() {
       })
       setProgress(100)
 
-      trackUmamiEvent('d_ok', {
+      captureAnalyticsEvent('delay_test_completed', {
         delay,
         actual: actualTime,
         difference: actualTime - delay,
@@ -93,10 +93,9 @@ export function DelayTester() {
     } catch (err: any) {
       if (err.name !== 'AbortError') {
         setError(err.message)
-        trackUmamiEvent('d_er', {
+        captureAnalyticsEvent('delay_test_failed', {
           delay,
           testType,
-          message: err.message,
         })
       }
     } finally {
@@ -109,7 +108,7 @@ export function DelayTester() {
   }
 
   const handleStop = () => {
-    trackUmamiEvent('d_x', {
+    captureAnalyticsEvent('delay_test_cancelled', {
       delay,
       progress: Math.round(progress),
       testType,

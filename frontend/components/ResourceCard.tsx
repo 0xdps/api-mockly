@@ -17,24 +17,24 @@ export function ResourceCard({ name, apiUrl, group }: ResourceCardProps) {
         <EndpointLink 
           href={`${apiUrl}/${name}?count=5`}
           label={`GET /${name}`}
-          eventName="rs_ep_col"
+          eventName="collection_endpoint_opened"
         />
         <EndpointLink 
           href={`${apiUrl}/${name}/1`}
           label={`GET /${name}/:id`}
-          eventName="rs_ep_one"
+          eventName="item_endpoint_opened"
         />
         <EndpointLink 
           href={`${apiUrl}/${name}/meta`}
           label={`GET /${name}/meta`}
-          eventName="rs_ep_meta"
+          eventName="metadata_endpoint_opened"
         />
       </div>
       
       <Link 
         href={`/resources#${name}`}
-        data-umami-event="rs_schema"
-        data-umami-label={`View Schema ${name}`}
+        data-glass-event="resource_schema_opened"
+        data-glass-prop-label={`View Schema ${name}`}
         className="mt-6 inline-flex items-center text-primary-500 hover:text-primary-400 text-sm font-semibold transition-colors"
       >
         View Schema <span className="ml-1 opacity-70">→</span>
@@ -49,8 +49,8 @@ function EndpointLink({ href, label, eventName }: { href: string; label: string;
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      data-umami-event={eventName}
-      data-umami-label={label}
+      data-glass-event={eventName}
+      data-glass-prop-label={label}
       className="block text-slate-400 hover:text-primary-500 font-mono transition"
     >
       {label}

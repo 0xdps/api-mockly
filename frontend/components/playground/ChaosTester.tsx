@@ -14,7 +14,7 @@ import {
   X
 } from 'lucide-react'
 import { getApiUrl, apiClient } from '@/lib/api'
-import { trackUmamiEvent } from '@/lib/analytics'
+import { captureAnalyticsEvent } from '@/lib/analytics'
 import { RequestResponseLayout } from './RequestResponseLayout'
 
 const API_URL = getApiUrl()
@@ -67,7 +67,7 @@ export function ChaosTester() {
   }, [results])
 
   const handleStart = async () => {
-    trackUmamiEvent('c_s', {
+    captureAnalyticsEvent('chaos_test_started', {
       totalRequests,
       concurrentRequests,
       flakyRate,
@@ -132,7 +132,7 @@ export function ChaosTester() {
       ? Math.round(allResults.reduce((sum, result) => sum + result.time, 0) / allResults.length)
       : 0
 
-    trackUmamiEvent('c_ok', {
+    captureAnalyticsEvent('chaos_test_completed', {
       totalRequests,
       completed: allResults.length,
       successful: successfulCount,
@@ -145,7 +145,7 @@ export function ChaosTester() {
   }
 
   const handleStop = () => {
-    trackUmamiEvent('c_x', {
+    captureAnalyticsEvent('chaos_test_cancelled', {
       completed: stats.completed,
       progress: Math.round(progress),
       totalRequests,

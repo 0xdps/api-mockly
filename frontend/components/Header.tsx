@@ -12,9 +12,9 @@ interface HeaderProps {
 }
 
 const LINKS = [
-  { href: '/templates', label: 'Catalog', event: 'nav_tpl' },
-  { href: '/playground', label: 'Utilities', event: 'nav_pg' },
-  { href: '/docs', label: 'Docs', event: 'nav_docs' },
+  { href: '/templates', label: 'Catalog', event: 'catalog_opened' },
+  { href: '/playground', label: 'Utilities', event: 'playground_opened' },
+  { href: '/docs', label: 'Docs', event: 'docs_opened' },
 ]
 
 export function Header({ compact }: HeaderProps) {
@@ -29,7 +29,7 @@ export function Header({ compact }: HeaderProps) {
     <header className="sticky top-0 z-50 border-b border-wire bg-carbon/95 backdrop-blur-md">
       <a href="#content" className="skip-link">Skip to content</a>
       <nav aria-label="Primary" className={`flex items-center justify-between gap-4 py-3 ${compact ? 'px-4' : 'mx-auto max-w-6xl px-4'}`}>
-        <Link href="/" data-umami-event="nav_h" data-umami-label="Header Home" className="flex items-center gap-2.5 text-white">
+        <Link href="/" data-glass-event="home_opened" data-glass-prop-label="Header Home" className="flex items-center gap-2.5 text-white">
           <Image src="/logo.png" alt="" width={28} height={28} className="h-7 w-7" />
           <span className="font-display text-xl tracking-tight">LeMock</span>
         </Link>
@@ -41,7 +41,7 @@ export function Header({ compact }: HeaderProps) {
               <Link
                 key={link.href}
                 href={link.href}
-                data-umami-event={link.event}
+                data-glass-event={link.event}
                 aria-current={active ? 'page' : undefined}
                 className={`px-3 py-1.5 text-sm ${active ? 'text-electric' : 'text-slate-300 hover:text-white'}`}
               >
@@ -53,7 +53,7 @@ export function Header({ compact }: HeaderProps) {
             href="https://github.com/0xdps/api-mockly"
             target="_blank"
             rel="noopener noreferrer"
-            data-umami-event="nav_gh"
+            data-glass-event="github_opened"
             className="px-3 py-1.5 text-sm text-slate-300 hover:text-white"
           >
             GitHub

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Play, RefreshCw, CheckCircle2, AlertCircle, Zap, Terminal, ClipboardList, X } from 'lucide-react'
 import { getApiUrl, apiClient } from '@/lib/api'
-import { trackUmamiEvent } from '@/lib/analytics'
+import { captureAnalyticsEvent } from '@/lib/analytics'
 import { RequestResponseLayout } from './RequestResponseLayout'
 
 const API_URL = getApiUrl()
@@ -57,7 +57,7 @@ export function EchoTester() {
   }
 
   const handleSend = async () => {
-    trackUmamiEvent('e_req_s', {
+    captureAnalyticsEvent('echo_request_started', {
       method,
       contentType,
       queryCount: queryParams.filter(p => p.key).length,
@@ -117,7 +117,7 @@ export function EchoTester() {
         headers: Object.fromEntries(res.headers.entries())
       })
 
-      trackUmamiEvent('e_req_ok', {
+      captureAnalyticsEvent('echo_request_completed', {
         method,
         status: res.status,
       })
@@ -126,9 +126,8 @@ export function EchoTester() {
       setRequestTime(Math.round(endTime - startTime))
       setError(err.message)
 
-      trackUmamiEvent('e_req_er', {
+      captureAnalyticsEvent('echo_request_failed', {
         method,
-        message: err.message,
       })
     } finally {
       setLoading(false)

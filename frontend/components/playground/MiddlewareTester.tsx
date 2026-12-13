@@ -15,7 +15,7 @@ import {
   ArrowDown
 } from 'lucide-react'
 import { getApiUrl, apiClient } from '@/lib/api'
-import { trackUmamiEvent } from '@/lib/analytics'
+import { captureAnalyticsEvent } from '@/lib/analytics'
 import { RequestResponseLayout } from './RequestResponseLayout'
 
 const API_URL = getApiUrl()
@@ -100,7 +100,7 @@ export function MiddlewareTester() {
   }
 
   const handleTest = async () => {
-    trackUmamiEvent('m_s', {
+    captureAnalyticsEvent('middleware_test_started', {
       resource,
       delay,
       flakyRate,
@@ -145,16 +145,15 @@ export function MiddlewareTester() {
         headers: responseHeaders,
       })
 
-      trackUmamiEvent('m_ok', {
+      captureAnalyticsEvent('middleware_test_completed', {
         resource,
         status: res.status,
       })
     } catch (err: any) {
       setError(err.message)
 
-      trackUmamiEvent('m_er', {
+      captureAnalyticsEvent('middleware_test_failed', {
         resource,
-        message: err.message,
       })
     } finally {
       setLoading(false)

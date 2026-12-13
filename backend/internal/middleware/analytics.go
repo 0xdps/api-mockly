@@ -3,53 +3,43 @@ package middleware
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	chimiddleware "github.com/go-chi/chi/v5/middleware"
+	"github.com/google/uuid"
 )
 
-type statusRecorder struct {
-	http.ResponseWriter
-	status int
-}
-
-func (r *statusRecorder) WriteHeader(code int) {
-	r.status = code
-	r.ResponseWriter.WriteHeader(code)
-}
-
-type umamiBackendTracker struct {
+type dataflareTracker struct {
 	enabled    bool
-	websiteID  string
+	project    string
 	hostname   string
 	collectURL string
 	client     *http.Client
-
-	events chan []byte
+	events     chan []byte
 }
 
-type umamiEnvelope struct {
-	Type    string     `json:"type"`
-	Payload umamiEvent `json:"payload"`
+type dataflareBatch struct {
+	Project string           `json:"project"`
+	Events  []dataflareEvent `json:"events"`
 }
 
-type umamiEvent struct {
-	Website  string                 `json:"website"`
-	Hostname string                 `json:"hostname"`
-	Language string                 `json:"language"`
-	Referrer string                 `json:"referrer"`
-	URL      string                 `json:"url"`
-	Name     string                 `json:"name"`
-	Data     map[string]interface{} `json:"data"`
+type dataflareEvent struct {
+	ID         string         `json:"id"`
+	Event      string         `json:"event"`
+	Timestamp  int64          `json:"ts"`
+	DistinctID string         `json:"distinct_id"`
+	URL        string         `json:"url"`
+	Properties map[string]any `json:"props"`
 }
 
-func NewBackendAnalyticsMiddleware(enabled bool, websiteID, collectURL, hostname string) func(http.Handler) http.Handler {
-	tracker := &umamiBackendTracker{
-		enabled:    enabled && websiteID != "" && collectURL != "",
-		websiteID:  websiteID,
+func NewBackendAnalyticsMiddleware(enabled bool, project, collectURL, hostname string) func(http.Handler) http.Handler {
+	tracker := &dataflareTracker{
+		enabled:    enabled && project != "" && collectURL != "",
+		project:    project,
 		hostname:   hostname,
 		collectURL: collectURL,
 		client: &http.Client{
@@ -72,16 +62,20 @@ func NewBackendAnalyticsMiddleware(enabled bool, websiteID, collectURL, hostname
 
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			start := time.Now()
-			rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+			rec := chimiddleware.NewWrapResponseWriter(w, r.ProtoMajor)
 
 			next.ServeHTTP(rec, r)
 
-			tracker.trackRequest(r, rec.status, time.Since(start).Milliseconds())
+			status := rec.Status()
+			if status == 0 {
+				status = http.StatusOK
+			}
+			tracker.trackRequest(r, status, time.Since(start).Milliseconds())
 		})
 	}
 }
 
-func (t *umamiBackendTracker) runWorker() {
+func (t *dataflareTracker) runWorker() {
 	for payload := range t.events {
 		req, err := http.NewRequest(http.MethodPost, t.collectURL, bytes.NewReader(payload))
 		if err != nil {
@@ -100,7 +94,7 @@ func (t *umamiBackendTracker) runWorker() {
 	}
 }
 
-func (t *umamiBackendTracker) trackRequest(r *http.Request, status int, durationMs int64) {
+func (t *dataflareTracker) trackRequest(r *http.Request, status int, durationMs int64) {
 	if shouldSkipAnalyticsPath(r.URL.Path) {
 		return
 	}
@@ -110,25 +104,28 @@ func (t *umamiBackendTracker) trackRequest(r *http.Request, status int, duration
 		routePattern = routeCtx.RoutePattern()
 	}
 
-	payload := umamiEnvelope{
-		Type: "event",
-		Payload: umamiEvent{
-			Website:  t.websiteID,
-			Hostname: t.hostname,
-			Language: "en-US",
-			Referrer: r.Referer(),
-			URL:      requestURL(r),
-			Name:     "be_req",
-			Data: map[string]interface{}{
+	routePath := routePattern
+	if routePath == "" {
+		routePath = "/"
+	}
+	eventURL := url.URL{Scheme: "https", Host: t.hostname, Path: routePath}
+	payload := dataflareBatch{
+		Project: t.project,
+		Events: []dataflareEvent{{
+			ID:         uuid.NewString(),
+			Event:      "api_request_completed",
+			Timestamp:  time.Now().UnixMilli(),
+			DistinctID: "server:" + t.hostname,
+			URL:        eventURL.String(),
+			Properties: map[string]any{
 				"method":      r.Method,
-				"path":        r.URL.Path,
 				"route":       routePattern,
 				"status":      status,
 				"duration_ms": durationMs,
 				"has_query":   r.URL.RawQuery != "",
 				"source":      "backend",
 			},
-		},
+		}},
 	}
 
 	encoded, err := json.Marshal(payload)
@@ -141,14 +138,6 @@ func (t *umamiBackendTracker) trackRequest(r *http.Request, status int, duration
 	default:
 		// Drop event when buffer is full to avoid impacting API latency.
 	}
-}
-
-func requestURL(r *http.Request) string {
-	host := r.Host
-	if host == "" {
-		host = "localhost"
-	}
-	return fmt.Sprintf("https://%s%s", host, r.URL.RequestURI())
 }
 
 func shouldSkipAnalyticsPath(path string) bool {

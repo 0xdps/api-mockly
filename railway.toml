@@ -37,11 +37,11 @@
 #   CACHE_SEED                = 42
 #   MAX_ITEMS_PER_RESOURCE    = 1000
 #
-# Analytics (optional):
-#   UMAMI_BACKEND_ENABLED = true
-#   UMAMI_COLLECT_URL     = https://your-umami.example.com/api/send
-#   UMAMI_WEBSITE_ID      = <uuid>
-#   UMAMI_HOSTNAME        = api.lemock.dev
+# Dataflare analytics (optional, defaults shown except for the opt-in switch):
+#   DATAFLARE_BACKEND_ENABLED = true
+#   DATAFLARE_COLLECT_URL      = https://analytics.0xlabs.space/e
+#   DATAFLARE_PROJECT          = api-mockly
+#   DATAFLARE_HOSTNAME         = api.lemock.dev
 #
 # Railway injects automatically:
 #   PORT — the external-facing port; the server binds to :$PORT (default 8080)

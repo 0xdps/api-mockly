@@ -168,28 +168,11 @@ func main() {
 	apiCache := cache.NewCache(registry, cacheConfig, redisStore)
 	platform := detectPlatform()
 
-	// Backend analytics configuration (Umami)
-	umamiCollectURL := getEnvString("UMAMI_COLLECT_URL", "")
-	umamiWebsiteID := getEnvString("UMAMI_WEBSITE_ID", "")
-	umamiHostname := getEnvString("UMAMI_HOSTNAME", "")
-	umamiBackendEnabled := getEnvBool("UMAMI_BACKEND_ENABLED", false)
-
-	if umamiBackendEnabled {
-		missingVars := make([]string, 0, 3)
-		if umamiCollectURL == "" {
-			missingVars = append(missingVars, "UMAMI_COLLECT_URL")
-		}
-		if umamiWebsiteID == "" {
-			missingVars = append(missingVars, "UMAMI_WEBSITE_ID")
-		}
-		if umamiHostname == "" {
-			missingVars = append(missingVars, "UMAMI_HOSTNAME")
-		}
-
-		if len(missingVars) > 0 {
-			log.Fatalf("UMAMI_BACKEND_ENABLED=true requires env vars: %s", strings.Join(missingVars, ", "))
-		}
-	}
+	// Backend analytics is opt-in for standalone deployments.
+	dataflareCollectURL := getEnvString("DATAFLARE_COLLECT_URL", "https://analytics.0xlabs.space/e")
+	dataflareProject := getEnvString("DATAFLARE_PROJECT", "api-mockly")
+	dataflareHostname := getEnvString("DATAFLARE_HOSTNAME", "api.lemock.dev")
+	dataflareBackendEnabled := getEnvBool("DATAFLARE_BACKEND_ENABLED", false)
 
 	// Check if Redis already has data (only if Redis is available)
 	resourceNames := registry.GetAllResourceNames()
@@ -226,7 +209,7 @@ func main() {
 		AllowMockWrites: true,
 		Middleware: []func(http.Handler) http.Handler{
 			chimiddleware.Logger,
-			middleware.NewBackendAnalyticsMiddleware(umamiBackendEnabled, umamiWebsiteID, umamiCollectURL, umamiHostname),
+			middleware.NewBackendAnalyticsMiddleware(dataflareBackendEnabled, dataflareProject, dataflareCollectURL, dataflareHostname),
 			middleware.IdempotencyMiddleware(middleware.NewSimpleIdempotencyCache()),
 		},
 	})
