@@ -1,0 +1,19 @@
+DEPLOYMENT.md
+  s_4887df8f4d2cc0::t_779218887b459c 14-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bbd3551016aa203146a5339408a0cae809ea9553",
+  "prompts": {},
+  "sessions": {
+    "s_4887df8f4d2cc0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26fee-3247-7813-a87b-acd51c601f6a",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
