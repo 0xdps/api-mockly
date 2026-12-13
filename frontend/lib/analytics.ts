@@ -1,20 +1,34 @@
-export type UmamiEventData = Record<string, string | number | boolean | null | undefined>
+type EventProperties = Record<string, string | number | boolean | null | undefined>
+
+interface AnalyticsEvent {
+  event: string
+  url?: string | null
+  referrer?: string | null
+  props?: EventProperties
+}
 
 declare global {
   interface Window {
-    umami?: {
-      track: (eventName: string, eventData?: UmamiEventData) => void
+    glass?: {
+      init: (options: {
+        host: string
+        project: string
+        persistence: 'cookieless'
+        flags: boolean
+        autocapture: { errors: boolean }
+        beforeSend: (event: AnalyticsEvent) => AnalyticsEvent | null
+      }) => void
+      capture: (eventName: string, properties?: EventProperties) => void
     }
   }
 }
 
-export function trackUmamiEvent(eventName: string, eventData: UmamiEventData = {}) {
+export function captureAnalyticsEvent(eventName: string, properties?: EventProperties) {
   if (typeof window === 'undefined') return
-  if (!window.umami?.track) return
 
   try {
-    window.umami.track(eventName, eventData)
+    window.glass?.capture(eventName, properties)
   } catch {
-    // Swallow analytics errors so user actions are never blocked.
+    // Analytics failures must not block user actions.
   }
 }

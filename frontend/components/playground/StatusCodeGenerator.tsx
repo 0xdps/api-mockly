@@ -15,7 +15,7 @@ import {
   PlusCircle
 } from 'lucide-react'
 import { getApiUrl, apiClient } from '@/lib/api'
-import { trackUmamiEvent } from '@/lib/analytics'
+import { captureAnalyticsEvent } from '@/lib/analytics'
 import { RequestResponseLayout } from './RequestResponseLayout'
 
 const API_URL = getApiUrl()
@@ -58,7 +58,7 @@ export function StatusCodeGenerator() {
   const [requestTime, setRequestTime] = useState<number | null>(null)
 
   const handleGenerate = async () => {
-    trackUmamiEvent('st_s', {
+    captureAnalyticsEvent('status_test_started', {
       code: selectedCode,
       hasCustomMessage: Boolean(customMessage),
     })
@@ -88,7 +88,7 @@ export function StatusCodeGenerator() {
         statusText: res.statusText,
       })
 
-      trackUmamiEvent('st_ok', {
+      captureAnalyticsEvent('status_test_completed', {
         code: selectedCode,
         status: res.status,
       })
@@ -97,9 +97,8 @@ export function StatusCodeGenerator() {
       setRequestTime(Math.round(endTime - startTime))
       setError(err.message)
 
-      trackUmamiEvent('st_er', {
+      captureAnalyticsEvent('status_test_failed', {
         code: selectedCode,
-        message: err.message,
       })
     } finally {
       setLoading(false)

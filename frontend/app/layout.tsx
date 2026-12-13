@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from 'next/font/google'
 import './globals.css'
-import { UmamiAnalytics } from '@/components/UmamiAnalytics'
+import { DataflareAnalytics } from '@/components/DataflareAnalytics'
 import { AuthProvider } from '@/components/AuthProvider'
 
 const display = Space_Grotesk({
@@ -39,7 +39,7 @@ export default function RootLayout({
         <AuthProvider>
           {children}
         </AuthProvider>
-        <UmamiAnalytics />
+        <DataflareAnalytics />
       </body>
     </html>
   )
