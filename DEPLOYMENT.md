@@ -11,19 +11,9 @@ The apex `lemock.dev` redirects to `www.lemock.dev`.
 
 ## Automatic deployment
 
-GitHub Actions runs the production deployment after the API and frontend
-checks pass on a push to `trunk`. It builds the frontend with its public
-production settings, applies pending D1 migrations, deploys both Workers,
-and checks both public hostnames. Pull requests run the checks only.
-
-Add `CLOUDFLARE_API_TOKEN` as a GitHub Actions repository secret. Scope the
-token to the LeMock account and zone, with Workers Scripts Write, D1 Write,
-and Workers Routes Write. An optional GitHub Actions variable named
-`NEXT_PUBLIC_NUBE_APP_ID` overrides the current public LeMock app ID.
-
-Use GitHub Actions as the production deployer. Disable the existing
-Cloudflare Git Builds trigger for the frontend when switching over so both
-systems do not deploy on the same push.
+GitHub Actions runs the build and test checks. Configure production auto-deploy
+in Cloudflare Workers Builds for each Worker and set the production branch to
+`trunk`.
 
 ## Manual deployment
 
