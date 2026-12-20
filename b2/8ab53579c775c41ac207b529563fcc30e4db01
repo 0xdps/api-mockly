@@ -1,0 +1,35 @@
+backend/.env.example
+  s_cdd6146614a410::t_0f504b6a397490 25
+backend/cmd/server/main.go
+  s_cdd6146614a410::t_9aa98aad845693 172
+frontend/app/page.tsx
+  s_cdd6146614a410::t_746c6d595038a6 34,37
+frontend/components/DataflareAnalytics.tsx
+  s_cdd6146614a410::t_269f68f3f5762f 7,10
+frontend/components/Header.tsx
+  s_cdd6146614a410::t_7bd8e2de5abb4f 32,44,56
+frontend/components/ResourceCard.tsx
+  s_cdd6146614a410::t_9c4439dc50df62 36-37,52-53
+frontend/components/playground/PlaygroundSidebar.tsx
+  s_cdd6146614a410::t_c48240dfc98bbc 45-46,72-73
+frontend/lib/analytics.ts
+  s_cdd6146614a410::t_b348dea89ee73a 12,30
+railway.toml
+  s_cdd6146614a410::t_a4f4ffa9003205 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b28ab53579c775c41ac207b529563fcc30e4db01",
+  "prompts": {},
+  "sessions": {
+    "s_cdd6146614a410": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1349fa63-a28f-417e-94a1-9259d903d8f9",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
