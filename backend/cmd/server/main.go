@@ -169,7 +169,7 @@ func main() {
 	platform := detectPlatform()
 
 	// Backend analytics is opt-in for standalone deployments.
-	dataflareCollectURL := getEnvString("DATAFLARE_COLLECT_URL", "https://analytics.0xlabs.space/e")
+	dataflareCollectURL := getEnvString("DATAFLARE_COLLECT_URL", "https://event.anately.app/e")
 	dataflareProject := getEnvString("DATAFLARE_PROJECT", "api-mockly")
 	dataflareHostname := getEnvString("DATAFLARE_HOSTNAME", "api.lemock.dev")
 	dataflareBackendEnabled := getEnvBool("DATAFLARE_BACKEND_ENABLED", false)

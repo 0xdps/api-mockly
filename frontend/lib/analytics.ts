@@ -9,7 +9,7 @@ interface AnalyticsEvent {
 
 declare global {
   interface Window {
-    glass?: {
+    anately?: {
       init: (options: {
         host: string
         project: string
@@ -27,7 +27,7 @@ export function captureAnalyticsEvent(eventName: string, properties?: EventPrope
   if (typeof window === 'undefined') return
 
   try {
-    window.glass?.capture(eventName, properties)
+    window.anately?.capture(eventName, properties)
   } catch {
     // Analytics failures must not block user actions.
   }

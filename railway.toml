@@ -39,7 +39,7 @@
 #
 # Dataflare analytics (optional, defaults shown except for the opt-in switch):
 #   DATAFLARE_BACKEND_ENABLED = true
-#   DATAFLARE_COLLECT_URL      = https://analytics.0xlabs.space/e
+#   DATAFLARE_COLLECT_URL      = https://event.anately.app/e
 #   DATAFLARE_PROJECT          = api-mockly
 #   DATAFLARE_HOSTNAME         = api.lemock.dev
 #
