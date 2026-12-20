@@ -4,10 +4,10 @@ import { useEffect } from 'react'
 import Script from 'next/script'
 import { captureAnalyticsEvent } from '@/lib/analytics'
 
-const host = 'https://analytics.0xlabs.space'
+const host = 'https://event.anately.app'
 
 function initializeAnalytics() {
-  window.glass?.init({
+  window.anately?.init({
     host,
     project: 'api-mockly',
     persistence: 'cookieless',

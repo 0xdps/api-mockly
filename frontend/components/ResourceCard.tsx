@@ -33,8 +33,8 @@ export function ResourceCard({ name, apiUrl, group }: ResourceCardProps) {
       
       <Link 
         href={`/resources#${name}`}
-        data-glass-event="resource_schema_opened"
-        data-glass-prop-label={`View Schema ${name}`}
+        data-anately-event="resource_schema_opened"
+        data-anately-prop-label={`View Schema ${name}`}
         className="mt-6 inline-flex items-center text-primary-500 hover:text-primary-400 text-sm font-semibold transition-colors"
       >
         View Schema <span className="ml-1 opacity-70">→</span>
@@ -49,8 +49,8 @@ function EndpointLink({ href, label, eventName }: { href: string; label: string;
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      data-glass-event={eventName}
-      data-glass-prop-label={label}
+      data-anately-event={eventName}
+      data-anately-prop-label={label}
       className="block text-slate-400 hover:text-primary-500 font-mono transition"
     >
       {label}
