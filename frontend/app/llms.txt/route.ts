@@ -107,8 +107,6 @@ Examples:
 | Header            | Description                                      |
 |-------------------|--------------------------------------------------|
 | \`X-Tenant-ID\`     | Isolate data by tenant (multi-tenant testing)    |
-| \`X-Role\`          | Simulate RBAC: admin, user, guest, or custom     |
-| \`Idempotency-Key\` | Make POST/PUT/PATCH idempotent (24h cache)       |
 | \`X-Request-ID\`    | Custom trace ID (echoed in response headers)     |
 
 ## Response Format
@@ -128,7 +126,7 @@ Collection endpoints:
 
 Single item (\`GET /{resource}/{id}\`): returns the object directly, no wrapper.
 
-Response headers: \`X-Cache\` (HIT/MISS/BYPASS), \`X-Total-Count\`, \`X-Request-ID\`
+Response headers: \`X-Cache\` (HIT/MISS/BYPASS), \`X-Request-ID\`
 
 ## Available Resources (100+)
 

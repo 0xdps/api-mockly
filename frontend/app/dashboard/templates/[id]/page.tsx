@@ -1,150 +1,98 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useRouter, useParams } from 'next/navigation'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import { useEffect, useState, type FormEvent } from 'react'
+import { parseSchema, useKeyHints } from '@/app/templates/[id]/TemplateDetailClient'
 import { useAuthContext } from '@/components/AuthProvider'
+import { OrderTicket } from '@/components/bistro/OrderTicket'
+import { Icon } from '@/components/bistro/Icon'
+import { PenInput } from '@/components/bistro/fields'
+import { SchemaEditor, schemaProblem } from '@/components/bistro/SchemaEditor'
+import { Choice, CopyButton, Field, Problem } from '@/components/bistro/ui'
 import { getTemplate, updateTemplate } from '@/lib/lemock-api'
-import { TemplatePlayground } from '@/components/TemplatePlayground'
-import type { LeMockTemplate, TemplateVisibility } from '@/types/lemock'
-import { ChevronDown } from 'lucide-react'
-
-const SLUG_RE = /^[a-z0-9-]{1,60}$/
+import type { LeMockTemplate } from '@/types/lemock'
 
 export default function EditTemplatePage() {
   const { token } = useAuthContext()
-  const router = useRouter()
-  const params = useParams<{ id: string }>()
-
-  const [tmpl, setTmpl] = useState<LeMockTemplate | null>(null)
+  const { id } = useParams<{ id: string }>()
+  const keyHints = useKeyHints()
+  const [saved, setSaved] = useState<LeMockTemplate | null>(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
-  const [visibility, setVisibility] = useState<TemplateVisibility>('private')
-  const [schemaJSON, setSchemaJSON] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [visibility, setVisibility] = useState<'private' | 'public'>('private')
+  const [schema, setSchema] = useState('')
+  const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!token || !params.id) return
-    getTemplate(token, params.id)
-      .then(t => {
-        setTmpl(t)
-        setName(t.name)
-        setDescription(t.description)
-        setVisibility(t.visibility)
-        // Pretty-print the stored JSON
-        try { setSchemaJSON(JSON.stringify(JSON.parse(t.schema_json), null, 2)) }
-        catch { setSchemaJSON(t.schema_json) }
+    if (!token) return
+    getTemplate(token, id)
+      .then((template) => {
+        setSaved(template)
+        setName(template.name)
+        setDescription(template.description ?? '')
+        setVisibility(template.visibility)
+        const parsed = parseSchema(template.schema_json)
+        setSchema(Object.keys(parsed).length ? JSON.stringify(parsed, null, 2) : template.schema_json)
       })
-      .catch(() => router.push('/dashboard/templates'))
-      .finally(() => setLoading(false))
-  }, [token, params.id, router])
+      .catch((error) => setError(`This template didn’t load: ${error.message}`))
+  }, [token, id])
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!token || !tmpl) return
-    setError(null)
-
-    try { JSON.parse(schemaJSON) } catch {
-      setError('Schema JSON is not valid JSON.')
-      return
-    }
-
-    setSaving(true)
+  async function save(event: FormEvent) {
+    event.preventDefault()
+    if (!token || !saved) return
+    const problem = !name.trim() ? 'Give the template a name.' : schemaProblem(schema)
+    setError(problem)
+    if (problem) return
+    setState('saving')
     try {
-      await updateTemplate(token, tmpl.id, { name, description, visibility, schema_json: schemaJSON })
-      router.push('/dashboard/templates')
-    } catch (e: any) {
-      setError(e?.message || 'Failed to update template')
-    } finally {
-      setSaving(false)
+      setSaved(await updateTemplate(token, saved.id, { name: name.trim(), description, visibility, schema_json: schema }))
+      setState('saved')
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Your changes weren’t saved. Try again.')
+      setState('idle')
     }
   }
 
-  if (loading) {
-    return (
-      <div className="p-8 text-slate-500 text-sm">Loading…</div>
-    )
+  const edit = <T,>(set: (value: T) => void) => (value: T) => {
+    set(value)
+    setState('idle')
   }
 
-  if (!tmpl) return null
+  if (!saved) return error ? <><Problem>{error}</Problem><Link href="/dashboard/templates" className="link mt-6 inline-block">Back to your templates</Link></> : <p role="status" className="text-xl">Fetching the template</p>
 
+  const url = `https://api.lemock.dev/t/${saved.id}`
   return (
-    <div className="p-8 max-w-4xl">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white">Edit Template</h1>
-        <p className="text-slate-400 text-sm mt-1 font-mono">/{tmpl.slug}</p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {error && (
-          <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>
-        )}
-
-        <div>
-          <label className="block text-xs font-medium text-slate-400 mb-1.5">Name</label>
-          <input
-            type="text" required value={name} onChange={e => setName(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/10 text-white text-sm focus:outline-none focus:border-indigo-500 transition-colors"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-400 mb-1.5">Description</label>
-          <input
-            type="text" value={description} onChange={e => setDescription(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/10 text-white text-sm focus:outline-none focus:border-indigo-500 transition-colors"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-400 mb-1.5">Visibility</label>
-          <div className="relative w-40">
-            <select
-              value={visibility} onChange={e => setVisibility(e.target.value as TemplateVisibility)}
-              className="w-full appearance-none px-3 py-2 pr-8 rounded-lg bg-slate-900 border border-white/10 text-white text-sm focus:outline-none focus:border-indigo-500 transition-colors cursor-pointer"
-            >
-              <option value="private">Private</option>
-              <option value="public">Public</option>
-            </select>
-            <ChevronDown className="absolute right-2 top-2.5 w-4 h-4 text-slate-500 pointer-events-none" />
+    <>
+      <form onSubmit={save} noValidate>
+        <h1 className="break-words text-6xl sm:text-7xl">{saved.name}</h1>
+        <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1"><span className="break-all font-mono">{url}</span><CopyButton text={url} label="Copy URL" /></p>
+        <div className="mt-10 grid gap-12 border-t-[3px] border-ink pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <div className="space-y-7">
+            <Field label="Name"><PenInput className="w-full text-2xl" value={name} onChange={(e) => edit(setName)(e.target.value)} /></Field>
+            <Field label="Description (optional)"><PenInput className="w-full" value={description} onChange={(e) => edit(setDescription)(e.target.value)} /></Field>
+            <Choice legend="Who can order it?" icon="kitchen" icons={{ private: 'key', public: 'people' }} name="visibility" options={['private', 'public'] as const} value={visibility} onChange={edit(setVisibility)} />
+            <p>{visibility === 'private' ? 'Only you, with one of your mk_ keys.' : 'Anyone with a mak_ key. It’s listed on the menu under Guest chefs.'}</p>
           </div>
+          <SchemaEditor value={schema} onChange={edit(setSchema)} />
         </div>
-
-        <div>
-          <label className="block text-xs font-medium text-slate-400 mb-1.5">Schema JSON</label>
-          <textarea
-            value={schemaJSON} onChange={e => setSchemaJSON(e.target.value)}
-            rows={18} spellCheck={false}
-            className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/10 text-white text-xs font-mono focus:outline-none focus:border-indigo-500 transition-colors resize-y"
-          />
-        </div>
-
-        <div className="flex items-center gap-3 pt-2">
-          <button
-            type="submit" disabled={saving}
-            className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-500 transition-colors disabled:opacity-60"
-          >
-            {saving ? 'Saving…' : 'Save Changes'}
-          </button>
-          <button type="button" onClick={() => router.back()} className="px-5 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 text-sm transition-colors">
-            Cancel
-          </button>
+        {error && <div className="mt-8"><Problem>{error}</Problem></div>}
+        <div className="mt-8 flex items-center gap-6">
+          <button type="submit" disabled={state === 'saving'} className="btn text-lg"><Icon name="tick" />{state === 'saving' ? 'Saving' : 'Save changes'}</button>
+          <span role="status" className="text-lg font-bold text-ok">{state === 'saved' && 'Saved'}</span>
         </div>
       </form>
 
-      {/* Playground */}
-      <div className="mt-12">
-        <h2 className="text-lg font-bold text-white mb-1">Playground</h2>
-        <p className="text-slate-500 text-xs mb-4">Test your template endpoint with a real API key.</p>
-        <TemplatePlayground
-          templateId={tmpl.id}
-          schemaProperties={(() => {
-            try { return JSON.parse(schemaJSON)?.properties ?? {} }
-            catch { return {} }
-          })()}
+      <div className="mt-16 border-[3px] border-ink">
+        <OrderTicket
+          needsKey
+          keyHints={keyHints}
+          base={`/t/${saved.id}`}
+          fields={Object.keys(parseSchema(saved.schema_json).properties ?? {})}
+          intro={<><h2 className="flex items-center gap-4 text-5xl sm:text-6xl"><Icon name="bell" className="h-12 w-12 sm:h-14 sm:w-14" />Try it</h2><p className="mt-4 max-w-md text-xl leading-snug">This orders the version you last saved.</p></>}
         />
       </div>
-    </div>
+    </>
   )
 }

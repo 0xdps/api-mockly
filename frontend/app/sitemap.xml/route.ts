@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getAllResources, getAllGroups, getBaseUrl } from '@/lib/sitemap'
+import { getAllResources, getBaseUrl } from '@/lib/sitemap'
 
 export async function GET() {
   const baseUrl = getBaseUrl()
@@ -26,18 +26,10 @@ export async function GET() {
     priority: 0.7,
   }))
   
-  // Playground resource pages
-  const playgroundResourcePages = resources.map(resource => ({
-    loc: `/playground/${resource.name}`,
-    changefreq: 'monthly' as const,
-    priority: 0.6,
-  }))
-  
   // Build XML
   const urls = [
     ...staticPages,
     ...resourcePages,
-    ...playgroundResourcePages,
   ]
   
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

@@ -1,6 +1,6 @@
 # LeMock Frontend
 
-Next.js 14 website with landing page, documentation, and interactive playground featuring server-side rendering.
+Next.js 16 website with landing page, documentation, and interactive playground featuring server-side rendering.
 
 ## ✨ Features
 
@@ -51,22 +51,18 @@ pnpm run type-check
 
 ```
 frontend/
-├── app/                    # Next.js pages (App Router)
-│   ├── page.tsx           # Home page (SSR)
-│   ├── docs/              # Documentation (SSR)
-│   └── playground/        # Interactive tester (CSR)
-├── components/            # React components
-│   ├── Header.tsx
-│   ├── Footer.tsx
-│   ├── ResourceCard.tsx
-│   └── CodeExample.tsx
-├── lib/
-│   └── api.ts            # API configuration
-├── types/
-│   └── api.ts            # TypeScript definitions
-└── shared/
-    └── schemas/          # JSON schemas
+├── app/                  # Pages (App Router)
+├── components/
+│   ├── bistro/           # The waiter, his order ticket and the form controls
+│   ├── home/             # Homepage sections
+│   └── playground/       # The five playground tools
+└── lib/
+    ├── api.ts            # API address
+    ├── menu.ts           # The built-in resources, by group
+    └── order.ts          # Order to URL, reply to dish (tested in order.test.mjs)
 ```
+
+The design has one idea: LeMock is a mockingbird waiter who serves requests before the kitchen, your backend, is built. Colours and type are in `app/globals.css`.
 
 ## 🔧 Configuration
 

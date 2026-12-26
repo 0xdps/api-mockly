@@ -1,242 +1,114 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useAuthContext } from '@/components/AuthProvider'
-import { listAPIKeys, createAPIKey, revokeAPIKey, regenerateAccessKey } from '@/lib/lemock-api'
+import { PenInput } from '@/components/bistro/fields'
+import { Icon } from '@/components/bistro/Icon'
+import { CopyButton, Field, Problem } from '@/components/bistro/ui'
+import { createAPIKey, listAPIKeys, regenerateAccessKey, revokeAPIKey } from '@/lib/lemock-api'
 import type { LeMockAPIKey } from '@/types/lemock'
-import { Copy, Trash2, RefreshCw, Plus, Key, Globe, ShieldCheck, Check } from 'lucide-react'
 
-function KeyBadge({ type }: { type: string }) {
-  return type === 'access'
-    ? <span className="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">mak_</span>
-    : <span className="text-xs bg-primary-500/10 text-primary-400 px-2 py-0.5 rounded-full border border-primary-500/20">mk_</span>
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false)
-  function copy() {
-    navigator.clipboard?.writeText(text).catch(() => {})
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  }
+function NewKey({ value, onDone }: { value: string; onDone: () => void }) {
   return (
-    <button onClick={copy} className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors">
-      {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-    </button>
+    <div role="alert" className="mt-6 border-[3px] border-ink bg-ticket p-5">
+      <p className="text-lg font-bold">Copy this key now. It won’t be shown again.</p>
+      <p className="mt-3 break-all font-mono">{value}</p>
+      <p className="mt-4 flex gap-6"><CopyButton text={value} label="Copy key" /><button type="button" className="link" onClick={onDone}>I’ve saved it</button></p>
+    </div>
   )
 }
 
 export default function APIKeysPage() {
   const { token } = useAuthContext()
-  const [keys, setKeys] = useState<LeMockAPIKey[]>([])
-  // null means no key exists; undefined means unknown. Creating a key revokes the
-  // current one, so only offer it when we know there is none.
-  const [accessKey, setAccessKey] = useState<LeMockAPIKey | null | undefined>()
-  const [loading, setLoading] = useState(true)
-  const [newKeyName, setNewKeyName] = useState('')
-  const [creating, setCreating] = useState(false)
-  const [newRawKey, setNewRawKey] = useState<string | null>(null)
-  const [newAccessRaw, setNewAccessRaw] = useState<string | null>(null)
-  const [showRaw, setShowRaw] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [revokingId, setRevokingId] = useState<string | null>(null)
+  // null until loaded. Making a shared key revokes the current one, so nothing is offered before then.
+  const [keys, setKeys] = useState<LeMockAPIKey[] | null>(null)
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [newKey, setNewKey] = useState<{ type: 'personal' | 'access'; value: string } | null>(null)
+  const [error, setError] = useState('')
 
-  async function load() {
+  const load = useCallback(async () => {
     if (!token) return
-    const active = (await listAPIKeys(token)).keys.filter(k => k.status === 'active')
-    setKeys(active.filter(k => k.type === 'personal'))
-    setAccessKey(active.find(k => k.type === 'access') ?? null)
-  }
-
-  useEffect(() => {
-    load()
-      .catch(e => setError(e?.message || 'Failed to load keys'))
-      .finally(() => setLoading(false))
+    const { keys } = await listAPIKeys(token)
+    setKeys(keys.filter(({ status }) => status === 'active'))
   }, [token])
 
-  async function handleCreate(e: React.FormEvent) {
-    e.preventDefault()
-    if (!token || !newKeyName.trim()) return
-    setCreating(true)
-    setError(null)
+  /** Runs one change, then reloads the list. Says what went wrong if it fails. */
+  const attempt = useCallback(async (failure: string, change?: () => Promise<void>) => {
+    setBusy(true)
+    setError('')
     try {
-      const { raw_key } = await createAPIKey(token, newKeyName.trim())
-      setNewRawKey(raw_key)
-      setNewKeyName('')
+      await change?.()
       await load()
-    } catch (e: any) {
-      setError(e?.message || 'Failed to create key')
+    } catch (error) {
+      setError(`${failure}: ${error instanceof Error ? error.message : 'try again'}`)
     } finally {
-      setCreating(false)
+      setBusy(false)
     }
+  }, [load])
+
+  useEffect(() => { attempt('Your keys didn’t load') }, [attempt])
+
+  function create(event: FormEvent) {
+    event.preventDefault()
+    if (!token || !name.trim()) return
+    attempt('The key wasn’t created', async () => {
+      const { raw_key } = await createAPIKey(token, name.trim())
+      setNewKey({ type: 'personal', value: raw_key })
+      setName('')
+    })
   }
 
-  async function handleRevoke(id: string) {
-    if (!token) return
-    setRevokingId(id)
-    await revokeAPIKey(token, id).catch(() => {})
-    setKeys(prev => prev.filter(k => k.id !== id))
-    setRevokingId(null)
+  function revoke(key: LeMockAPIKey) {
+    if (!token || !window.confirm(`Revoke “${key.name}”? Anything using it stops working straight away, and it can’t be undone.`)) return
+    attempt('The key wasn’t revoked', () => revokeAPIKey(token, key.id))
   }
 
-  async function handleRegenerateAccess() {
-    if (!token) return
-    try {
-      const { raw_key, key } = await regenerateAccessKey(token)
-      setNewAccessRaw(raw_key)
-      setAccessKey(key)
-    } catch (e: any) {
-      setError(e?.message || 'Failed to regenerate access key')
-    }
+  function replaceShared(exists: boolean) {
+    if (!token || (exists && !window.confirm('Replace your shared key? The current one stops working straight away for everyone using it.'))) return
+    attempt('The shared key wasn’t changed', async () => {
+      const { raw_key } = await regenerateAccessKey(token)
+      setNewKey({ type: 'access', value: raw_key })
+    })
   }
 
+  const personal = keys?.filter(({ type }) => type === 'personal') ?? []
+  const shared = keys?.find(({ type }) => type === 'access')
   return (
-    <div className="p-8 max-w-3xl">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-            <Key className="w-4 h-4 text-amber-400" />
-          </div>
-          <h1 className="text-2xl font-bold text-white">API Keys</h1>
-        </div>
-        <p className="text-slate-400 text-sm ml-12">Manage authentication keys for your templates.</p>
-      </div>
-
-      {error && (
-        <div className="mb-6 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>
-      )}
-
-      {/* One-time display for newly created key */}
-      {newRawKey && (
-        <div className="mb-6 p-4 rounded-xl bg-emerald-900/20 border border-emerald-500/20">
-          <div className="flex items-center gap-2 mb-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <p className="text-xs text-emerald-400 font-medium">New personal key — copy it now, it won&apos;t be shown again</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <code className="flex-1 text-sm font-mono text-white bg-black/30 px-3 py-2 rounded-lg truncate border border-emerald-500/10">{newRawKey}</code>
-            <CopyButton text={newRawKey} />
-          </div>
-          <button onClick={() => setNewRawKey(null)} className="mt-2 text-xs text-slate-500 hover:text-slate-300 transition-colors">Dismiss</button>
-        </div>
-      )}
-
-      {/* Access key section */}
-      <section className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-            <Globe className="w-3.5 h-3.5 text-emerald-400" />
-          </div>
-          <h2 className="text-sm font-semibold text-white">Public Access Key</h2>
-          <KeyBadge type="access" />
-        </div>
-        <p className="text-xs text-slate-500 mb-4 ml-10">Share this key to let others access your public templates. Regenerating invalidates the previous key immediately.</p>
-
-        {newAccessRaw && (
-          <div className="mb-4 p-4 rounded-xl bg-emerald-900/20 border border-emerald-500/20">
-            <div className="flex items-center gap-2 mb-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <p className="text-xs text-emerald-400 font-medium">New access key — copy it now</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <code className="flex-1 text-sm font-mono text-white bg-black/30 px-3 py-2 rounded-lg truncate border border-emerald-500/10">{newAccessRaw}</code>
-              <CopyButton text={newAccessRaw} />
-            </div>
-            <button onClick={() => setNewAccessRaw(null)} className="mt-2 text-xs text-slate-500 hover:text-slate-300 transition-colors">Dismiss</button>
-          </div>
-        )}
-
-        {loading ? (
-          <div className="h-16 rounded-xl bg-slate-900/50 border border-slate-700 animate-pulse" />
-        ) : accessKey ? (
-          <div className="group relative bg-slate-900/50 border border-slate-700 rounded-xl p-4 hover:border-emerald-500/30 transition-all">
-            <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-emerald-500/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-            <div className="flex items-center gap-3">
-              <code className="flex-1 text-sm font-mono text-slate-300 min-w-0 truncate">{accessKey.key_prefix}{'•'.repeat(24)}</code>
-              <button
-                onClick={handleRegenerateAccess}
-                className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg transition-colors shrink-0"
-              >
-                <RefreshCw className="w-3.5 h-3.5" /> Regenerate
-              </button>
-            </div>
-          </div>
-        ) : accessKey === null ? (
-          <div className="flex items-center gap-3 text-slate-500 text-sm p-4 rounded-xl bg-slate-900/30 border border-slate-800">
-            <span className="flex-1">No access key yet.</span>
-            <button
-              onClick={handleRegenerateAccess}
-              className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg transition-colors shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5" /> Create access key
-            </button>
-          </div>
-        ) : (
-          <div className="text-slate-500 text-sm p-4 rounded-xl bg-slate-900/30 border border-slate-800">Could not load your access key. Reload the page to try again.</div>
-        )}
-      </section>
-
-      {/* Personal keys */}
-      <section>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-7 h-7 rounded-lg bg-primary-500/10 border border-primary-500/20 flex items-center justify-center">
-            <Key className="w-3.5 h-3.5 text-primary-400" />
-          </div>
-          <h2 className="text-sm font-semibold text-white">Personal Keys</h2>
-          <KeyBadge type="personal" />
-        </div>
-        <p className="text-xs text-slate-500 mb-5 ml-10">For accessing your own private templates from your apps.</p>
-
-        {/* Create new key */}
-        <form onSubmit={handleCreate} className="flex gap-2 mb-5">
-          <input
-            type="text" value={newKeyName} onChange={e => setNewKeyName(e.target.value)}
-            placeholder="Key name (e.g. my-app)"
-            className="flex-1 px-3 py-2.5 rounded-lg bg-slate-900/60 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-primary-500 transition-colors"
-          />
-          <button
-            type="submit" disabled={creating || !newKeyName.trim()}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-500 transition-colors disabled:opacity-60"
-          >
-            <Plus className="w-4 h-4" /> {creating ? 'Creating…' : 'Create'}
-          </button>
-        </form>
-
-        {loading ? (
-          <div className="space-y-2">
-            {[1, 2].map(i => <div key={i} className="h-16 rounded-xl bg-slate-900/50 border border-slate-700 animate-pulse" />)}
-          </div>
-        ) : keys.length === 0 ? (
-          <div className="text-center p-8 rounded-xl bg-slate-900/30 border border-dashed border-slate-700">
-            <Key className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-            <p className="text-slate-400 text-sm font-medium mb-1">No personal keys yet</p>
-            <p className="text-slate-600 text-xs">Create a key above to start calling your private templates.</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {keys.map(k => (
-              <div key={k.id} className="group relative bg-slate-900/50 border border-slate-700 rounded-xl p-4 hover:border-primary-500/20 transition-all flex items-center gap-4">
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary-500/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                <div className="w-8 h-8 rounded-lg bg-primary-500/10 border border-primary-500/10 flex items-center justify-center shrink-0">
-                  <Key className="w-3.5 h-3.5 text-primary-400" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-white truncate">{k.name}</p>
-                  <code className="text-xs font-mono text-slate-500">{k.key_prefix}{'•'.repeat(24)}</code>
-                </div>
-                <button
-                  onClick={() => handleRevoke(k.id)}
-                  disabled={revokingId === k.id}
-                  className="p-2 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors disabled:opacity-50 shrink-0"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
+    <>
+      <h1 className="text-6xl sm:text-7xl">API keys</h1>
+      {error && <div className="mt-8"><Problem>{error}</Problem></div>}
+      <div className="mt-10 grid gap-14 border-t-[3px] border-ink pt-10 lg:grid-cols-[1.4fr_1fr]">
+        <section>
+          <h2 className="flex items-center gap-3 text-4xl"><Icon name="key" className="h-9 w-9" />Your own</h2>
+          <p className="mt-3 max-w-lg text-lg leading-snug">For your templates, private or public, and for POST, PUT and DELETE. They start with <span className="font-mono">mk_</span>. Keep them secret.</p>
+          <form onSubmit={create} className="mt-7 flex flex-wrap items-end gap-5">
+            <Field label="Name for a new key" className="min-w-52 flex-1"><PenInput className="w-full" value={name} onChange={(e) => setName(e.target.value)} placeholder="my laptop" /></Field>
+            <button type="submit" className="btn" disabled={busy || !keys || !name.trim()}><Icon name="plus" />Make a key</button>
+          </form>
+          {newKey?.type === 'personal' && <NewKey value={newKey.value} onDone={() => setNewKey(null)} />}
+          <ul className="mt-8 border-t-[3px] border-ink">
+            {personal.map((key) => (
+              <li key={key.id} className="flex items-baseline justify-between gap-6 border-b-2 border-ink/20 py-4">
+                <span className="min-w-0"><span className="block truncate text-xl font-extrabold tracking-tight">{key.name}</span><span className="font-mono text-sm">{key.key_prefix}…</span></span>
+                <button type="button" className="link flex shrink-0 items-center gap-1.5" disabled={busy} onClick={() => revoke(key)}><Icon name="bin" className="h-[1.1em] w-[1.1em]" />Revoke</button>
+              </li>
             ))}
-          </div>
-        )}
-      </section>
-    </div>
+          </ul>
+          <p role="status" className="mt-4 text-lg">{!keys ? (error ? '' : 'Fetching your keys') : personal.length === 0 ? 'You don’t have one yet. Name it above to make your first.' : ''}</p>
+        </section>
+        <section className="self-start border-[3px] border-ink bg-panel p-6">
+          <h2 className="flex items-center gap-3 text-4xl"><Icon name="people" className="h-9 w-9" />To share</h2>
+          <p className="mt-3 text-lg leading-snug">One key you can give to people who use your public templates. It starts with <span className="font-mono">mak_</span> and can’t change anything.</p>
+          {newKey?.type === 'access' && <NewKey value={newKey.value} onDone={() => setNewKey(null)} />}
+          {keys && (
+            <>
+              {shared && <p className="mt-6 font-mono">{shared.key_prefix}…</p>}
+              <button type="button" className="btn mt-6 bg-panel" disabled={busy} onClick={() => replaceShared(!!shared)}>{shared ? 'Replace it' : 'Make the shared key'}</button>
+            </>
+          )}
+        </section>
+      </div>
+    </>
   )
 }
