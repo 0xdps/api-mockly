@@ -970,3 +970,46 @@ func TestHandler_POST_ConcurrentCreation(t *testing.T) {
 	
 	t.Logf("Successfully created %d items concurrently", concurrency)
 }
+
+// The Worker runs with the cache off: writes must succeed for every resource
+// and echo the caller's data, even though nothing is stored.
+func TestHandler_WritesWithCacheOff(t *testing.T) {
+	registry := schema.NewRegistry()
+	if err := registry.LoadEmbeddedSchemas(); err != nil {
+		t.Fatal(err)
+	}
+	handler := NewDynamicHandler(registry, cache.NewCache(registry, cache.Config{Mode: cache.CacheModeOff}, nil))
+	send := func(h http.HandlerFunc, method, body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, "/", bytes.NewBufferString(body))
+		w := httptest.NewRecorder()
+		h(w, req.WithContext(createCtxWithParams(map[string]string{"id": "42"})))
+		return w
+	}
+
+	for _, name := range registry.GetAllResourceNames() {
+		field := "note"
+		if name == "users" { // the only schema that rejects unknown fields
+			field = "username"
+		}
+		w := send(handler.PutSingle(name), "PUT", fmt.Sprintf(`{"id": 7, %q: "changed"}`, field))
+		var item map[string]any
+		if err := json.Unmarshal(w.Body.Bytes(), &item); err != nil || w.Code != http.StatusOK {
+			t.Errorf("PUT %s: status %d, body %s", name, w.Code, w.Body)
+		} else if item["id"] != 42.0 || item[field] != "changed" || len(item) < 3 {
+			t.Errorf("PUT %s: expected the generated item with ID 42 and the update, got %v", name, item)
+		}
+		if w := send(handler.DeleteSingle(name), "DELETE", ""); w.Code != http.StatusNoContent || w.Body.Len() != 0 {
+			t.Errorf("DELETE %s: status %d, body %q", name, w.Code, w.Body)
+		}
+		if w := send(handler.PostCollection(name), "POST", "null"); w.Code != http.StatusBadRequest {
+			t.Errorf("POST null to %s: status %d", name, w.Code)
+		}
+	}
+
+	if w := send(handler.PostCollection("orders"), "POST", `{"note": "new"}`); w.Code != http.StatusCreated {
+		t.Errorf("POST orders: status %d, body %s", w.Code, w.Body)
+	}
+	if w := send(handler.PutSingle("users"), "PUT", `{"age": "old"}`); w.Code != http.StatusBadRequest {
+		t.Errorf("PUT with an invalid field: status %d", w.Code)
+	}
+}

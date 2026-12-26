@@ -28,7 +28,12 @@ func main() {
 	}
 
 	generatedData := cache.NewCache(registry, cache.Config{Mode: cache.CacheModeOff}, nil)
-	router := app.NewRouter(registry, generatedData, app.RouterOptions{Platform: "cloudflare-workers"})
+	keys := d1.APIKeys{}
+	keyAuth := auth.APIKeyMiddleware(keys, nil)
+	router := app.NewRouter(registry, generatedData, app.RouterOptions{
+		Platform:        "cloudflare-workers",
+		WriteMiddleware: []func(http.Handler) http.Handler{keyAuth, auth.RequirePersonalKey},
+	})
 
 	accounts := handlers.NewAccountHandlers(d1.Accounts{})
 	transport := workerfetch.NewClient(workerfetch.WithBinding(cloudflare.GetBinding("NUBE_HTTP")))
@@ -38,11 +43,10 @@ func main() {
 	)
 	builtins := handlers.NewBuiltinTemplates(registry)
 	templates := d1.Templates{}
-	keys := d1.APIKeys{}
 	management := handlers.NewUserHandlers(templates, keys, registry, builtins)
 	access := handlers.NewTemplateAccessHandler(templates, builtins.BySlug, nil, registry)
 	app.RegisterPlatformRoutes(router, accounts, management, access,
-		auth.SessionMiddleware(nube, nil), auth.APIKeyMiddleware(keys, nil))
+		auth.SessionMiddleware(nube, nil), keyAuth)
 
 	workers.Serve(router)
 }

@@ -16,9 +16,10 @@ import (
 )
 
 type RouterOptions struct {
-	Platform        string
-	AllowMockWrites bool
-	Middleware      []func(http.Handler) http.Handler
+	Platform   string
+	Middleware []func(http.Handler) http.Handler
+	// WriteMiddleware guards POST, PUT and DELETE on the built-in resources.
+	WriteMiddleware []func(http.Handler) http.Handler
 }
 
 // NewRouter registers the built-in mock resources and common HTTP middleware.
@@ -26,21 +27,19 @@ func NewRouter(registry *schema.Registry, apiCache *cache.Cache, options RouterO
 	resourceNames := registry.GetAllResourceNames()
 	r := chi.NewRouter()
 
-	if !options.AllowMockWrites {
-		r.MethodNotAllowed(func(w http.ResponseWriter, req *http.Request) {
-			// Chi's default 405 has no body, which the Wasm adapter cannot
-			// stream reliably. Preserve the allowed methods in the response.
-			for _, method := range []string{
-				http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut,
-				http.MethodPatch, http.MethodDelete, http.MethodOptions,
-			} {
-				if r.Match(chi.NewRouteContext(), method, req.URL.Path) {
-					w.Header().Add("Allow", method)
-				}
+	r.MethodNotAllowed(func(w http.ResponseWriter, req *http.Request) {
+		// Chi's default 405 has no body, which the Wasm adapter cannot
+		// stream reliably. Preserve the allowed methods in the response.
+		for _, method := range []string{
+			http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut,
+			http.MethodPatch, http.MethodDelete, http.MethodOptions,
+		} {
+			if r.Match(chi.NewRouteContext(), method, req.URL.Path) {
+				w.Header().Add("Allow", method)
 			}
-			http.Error(w, http.StatusText(http.StatusMethodNotAllowed), http.StatusMethodNotAllowed)
-		})
-	}
+		}
+		http.Error(w, http.StatusText(http.StatusMethodNotAllowed), http.StatusMethodNotAllowed)
+	})
 
 	// Core middleware
 	r.Use(chimiddleware.Recoverer)
@@ -233,6 +232,8 @@ func NewRouter(registry *schema.Registry, apiCache *cache.Cache, options RouterO
 
 	// API routes - automatically generated from schemas with custom paths
 	r.Route("/", func(r chi.Router) {
+		writes := r.With(options.WriteMiddleware...)
+
 		// Sort resources: nested routes (with :params) first, then regular routes
 		// This prevents router conflicts
 		nestedResources := []string{}
@@ -265,17 +266,13 @@ func NewRouter(registry *schema.Registry, apiCache *cache.Cache, options RouterO
 
 			// For nested routes, register without adding /:id suffix
 			r.Get(routePath, dynamicHandler.GetCollection(resourceName))
-			if options.AllowMockWrites {
-				r.Post(routePath, dynamicHandler.PostCollection(resourceName))
-			}
+			writes.Post(routePath, dynamicHandler.PostCollection(resourceName))
 			r.Get(routePath+"/meta", dynamicHandler.GetResourceMetadata(resourceName))
 
 			// Register aliases
 			for _, alias := range registry.GetRouteAliases(resourceName) {
 				r.Get(alias, dynamicHandler.GetCollection(resourceName))
-				if options.AllowMockWrites {
-					r.Post(alias, dynamicHandler.PostCollection(resourceName))
-				}
+				writes.Post(alias, dynamicHandler.PostCollection(resourceName))
 				r.Get(alias+"/meta", dynamicHandler.GetResourceMetadata(resourceName))
 			}
 		}
@@ -286,31 +283,19 @@ func NewRouter(registry *schema.Registry, apiCache *cache.Cache, options RouterO
 
 			// Standard routes with /:id
 			r.Get(routePath, dynamicHandler.GetCollection(resourceName))
-			if options.AllowMockWrites {
-				r.Post(routePath, dynamicHandler.PostCollection(resourceName))
-			}
+			writes.Post(routePath, dynamicHandler.PostCollection(resourceName))
 			r.Get(routePath+"/{id}", dynamicHandler.GetSingle(resourceName))
-			if options.AllowMockWrites {
-				r.Put(routePath+"/{id}", dynamicHandler.PutSingle(resourceName))
-			}
-			if options.AllowMockWrites {
-				r.Delete(routePath+"/{id}", dynamicHandler.DeleteSingle(resourceName))
-			}
+			writes.Put(routePath+"/{id}", dynamicHandler.PutSingle(resourceName))
+			writes.Delete(routePath+"/{id}", dynamicHandler.DeleteSingle(resourceName))
 			r.Get(routePath+"/meta", dynamicHandler.GetResourceMetadata(resourceName))
 
 			// Register aliases
 			for _, alias := range registry.GetRouteAliases(resourceName) {
 				r.Get(alias, dynamicHandler.GetCollection(resourceName))
-				if options.AllowMockWrites {
-					r.Post(alias, dynamicHandler.PostCollection(resourceName))
-				}
+				writes.Post(alias, dynamicHandler.PostCollection(resourceName))
 				r.Get(alias+"/{id}", dynamicHandler.GetSingle(resourceName))
-				if options.AllowMockWrites {
-					r.Put(alias+"/{id}", dynamicHandler.PutSingle(resourceName))
-				}
-				if options.AllowMockWrites {
-					r.Delete(alias+"/{id}", dynamicHandler.DeleteSingle(resourceName))
-				}
+				writes.Put(alias+"/{id}", dynamicHandler.PutSingle(resourceName))
+				writes.Delete(alias+"/{id}", dynamicHandler.DeleteSingle(resourceName))
 				r.Get(alias+"/meta", dynamicHandler.GetResourceMetadata(resourceName))
 			}
 		}

@@ -255,6 +255,9 @@ curl "https://api.lemock.dev/products?fields=id,name,price&limit=50"`} />
                   ['GET /{resource}', 'Paginated list of items — supports all query parameters'],
                   ['GET /{resource}/{id}', 'Single item by numeric ID (1–100)'],
                   ['GET /{resource}/meta', 'JSON Schema definition for the resource'],
+                  ['POST /{resource}', 'Returns your item with a new ID — requires a personal API key'],
+                  ['PUT /{resource}/{id}', 'Returns the item with your fields applied — requires a personal API key'],
+                  ['DELETE /{resource}/{id}', 'Returns 204 — requires a personal API key'],
                   ['GET /t/{templateId}', 'User template endpoint — requires API key header'],
                   ['GET /v1/{slug}', 'Featured template shorthand (same as /{resource})'],
                   ['GET /', 'API info: version, available resources, categories'],
@@ -278,7 +281,7 @@ curl "https://api.lemock.dev/products?fields=id,name,price&limit=50"`} />
                     <span className="text-sm font-semibold text-white">Built-in Resources</span>
                     <span className="text-xs text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">No auth</span>
                   </div>
-                  <p className="text-xs text-slate-400 mb-3">All 100+ built-in resources are completely public. No header required.</p>
+                  <p className="text-xs text-slate-400 mb-3">Reading any of the 100+ built-in resources needs no header. POST, PUT and DELETE need a personal API key.</p>
                   <CodeBlock code={`curl "https://api.lemock.dev/products"`} />
                 </div>
                 <div className="bg-slate-900/50 border border-primary-500/20 rounded-xl p-5">
@@ -297,7 +300,7 @@ curl "https://api.lemock.dev/products?fields=id,name,price&limit=50"`} />
                 <Link href="/dashboard/api-keys" className="underline">
                   lemock.dev/dashboard/api-keys
                 </Link>{' '}
-                after signing in. Keys starting with <code className="font-mono">mk_</code> are personal; <code className="font-mono">mak_</code> keys work for public templates.
+                after signing in. Keys starting with <code className="font-mono">mk_</code> are personal and can also write to built-in resources; <code className="font-mono">mak_</code> keys work for public templates.
               </Note>
             </Section>
 
@@ -447,8 +450,8 @@ curl "https://api.lemock.dev/employees?locale=ja-JP&limit=10" # Japanese employe
 curl -H "X-Tenant-ID: tenant-a" -H "X-Role: admin" \\
   "https://api.lemock.dev/products?limit=5"
 
-# Idempotent POST
-curl -X POST -H "Idempotency-Key: order-123" \\
+# Mock write (personal API key)
+curl -X POST -H "X-API-Key: mk_your_key" \\
   -H "Content-Type: application/json" \\
   -d '{"product": "laptop"}' \\
   "https://api.lemock.dev/orders"`} />
@@ -674,7 +677,7 @@ func main() {
                 <p className="text-sm font-semibold text-white mb-3">What LeMock cannot do</p>
                 <ul className="space-y-1.5 text-xs text-slate-400">
                   {[
-                    'Data is not persisted — POST/PUT/PATCH/DELETE requests are accepted but state is never modified',
+                    'Data is not persisted — POST, PUT and DELETE return realistic responses but never change stored data',
                     'Cannot JOIN or query across multiple resources in one request',
                     'No GraphQL, WebSockets, or streaming endpoints',
                     'Generated data is deterministic per cache key — bypass with ?skip_cache=true for different data',

@@ -71,6 +71,18 @@ func APIKeyMiddleware(keys APIKeyLookup, rdb *redis.Client) func(http.Handler) h
 	}
 }
 
+// RequirePersonalKey rejects access keys, which owners share with people who
+// may not have an account. Run it after APIKeyMiddleware.
+func RequirePersonalKey(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if key := GetAPIKey(r.Context()); key == nil || key.Type != "personal" {
+			respondJSON(w, http.StatusForbidden, map[string]string{"error": "a personal API key (mk_) is required"})
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 // ── helpers ───────────────────────────────────────────────────────────────────
 
 func extractBearer(r *http.Request) string {
