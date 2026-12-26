@@ -863,7 +863,12 @@ func (r *Registry) generateSmartEmail(record map[string]interface{}, faker *gofa
 }
 
 // generateSmartUsername creates a username based on first_name and last_name if available
-func (r *Registry) generateSmartUsername(record map[string]interface{}, faker *gofakeit.Faker) string {
+func (r *Registry) generateSmartUsername(record map[string]interface{}, faker *gofakeit.Faker) (username string) {
+	// The users schema allows at most 20 bytes; drop any character cut in half.
+	defer func() {
+		username = strings.ToValidUTF8(username[:min(len(username), 20)], "")
+	}()
+
 	firstName, hasFirst := record["first_name"].(string)
 	lastName, hasLast := record["last_name"].(string)
 
