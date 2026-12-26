@@ -63,9 +63,11 @@ test("Go Worker serves mocks and enforces D1 account, template, and key rules", 
       headers: {
         Origin: "https://www.lemock.dev",
         "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "authorization,content-type",
       },
     });
     assert.equal(preflight.status, 200);
+    assert.equal(preflight.headers.get("Access-Control-Allow-Headers"), "Authorization, Content-Type");
     assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "*");
     await preflight.text();
 
