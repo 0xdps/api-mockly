@@ -533,10 +533,8 @@ func TestCache_ModeOff_DoesNotUseRedis(t *testing.T) {
 		t.Errorf("Expected no keys in Redis for off mode, got %d", len(keys))
 	}
 
-	// Get should still work (generates on-demand)
-	data, found := cache.Get("users", 5)
-	if !found || len(data) != 5 {
-		t.Error("Off mode should generate data on-demand")
+	if _, found := cache.Get("users", 5); found {
+		t.Error("Off mode should hold no data")
 	}
 
 	// Still no Redis keys

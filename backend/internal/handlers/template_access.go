@@ -175,26 +175,13 @@ func (h *TemplateAccessHandler) serveTemplate(w http.ResponseWriter, r *http.Req
 			limit = pagination.Limit
 		}
 		if r.URL.Query().Has("offset") {
-			offset = min(maxGeneratedRecords, max(0, pagination.Offset))
+			offset = min(datasetSize, max(0, pagination.Offset))
 		} else {
-			offset = min(maxGeneratedRecords, min(maxGeneratedRecords, pagination.Page-1)*limit)
+			offset = min(datasetSize, min(datasetSize, pagination.Page-1)*limit)
 		}
 	}
 
-	data := make([]map[string]any, 0)
-	if offset < maxGeneratedRecords {
-		count := min(maxGeneratedRecords, offset+limit)
-		if locale := r.URL.Query().Get("locale"); locale != "" {
-			data, err = h.registry.GenerateFromSchemaWithLocale(resourceSchema, count, locale)
-		} else {
-			data, err = h.registry.GenerateFromSchema(resourceSchema, count)
-		}
-		if err != nil {
-			respondJSON(w, http.StatusInternalServerError, map[string]string{"error": "data generation failed"})
-			return
-		}
-	}
-
+	data := h.registry.GenerateFromSchema(resourceSchema, datasetSize, genOptions(r))
 	if search, ok := middleware.GetSearch(ctx); ok && search.Query != "" {
 		data = middleware.ApplySearch(data, search)
 	}

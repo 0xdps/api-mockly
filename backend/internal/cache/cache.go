@@ -3,21 +3,19 @@ package cache
 import (
 	"fmt"
 	"log"
-	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/0xdps/api-mock/go/internal/redisstore"
 	"github.com/0xdps/api-mock/go/internal/schema"
-	"github.com/brianvoe/gofakeit/v7"
 )
 
 // CacheMode defines the caching strategy
 type CacheMode string
 
 const (
-	// CacheModeOff disables all caching (generates data on-demand)
+	// CacheModeOff disables all caching (lookups always miss)
 	CacheModeOff CacheMode = "off"
 	// CacheModeLocal uses only in-memory cache
 	CacheModeLocal CacheMode = "local"
@@ -76,6 +74,8 @@ func NewCache(registry *schema.Registry, config Config, redis *redisstore.Store)
 		}
 	}
 	
+	registry.Seed = config.Seed
+
 	return &Cache{
 		Data:      make(map[string][]map[string]interface{}),
 		metaCache: make(map[string]interface{}),
@@ -90,6 +90,11 @@ func NewCache(registry *schema.Registry, config Config, redis *redisstore.Store)
 	}
 }
 
+// Enabled reports whether the cache stores anything
+func (c *Cache) Enabled() bool {
+	return c.mode != CacheModeOff
+}
+
 // Warmup pre-generates data for all resources and saves according to cache mode
 func (c *Cache) Warmup() error {
 	if c.mode == CacheModeOff {
@@ -99,9 +104,6 @@ func (c *Cache) Warmup() error {
 	
 	startTime := time.Now()
 	log.Printf("🔥 Starting cache warmup (mode: %s, seed: %d, items per resource: %d)...", c.mode, c.seed, c.metadata.ItemsPerResource)
-
-	// Set global seed for reproducibility
-	gofakeit.Seed(c.seed)
 
 	resourceNames := c.registry.GetAllResourceNames()
 	totalItems := 0
@@ -197,15 +199,6 @@ func (c *Cache) Warmup() error {
 
 // Get retrieves items from cache by resource name
 func (c *Cache) Get(resourceName string, count int) ([]map[string]interface{}, bool) {
-	// If cache is off, generate data on-demand
-	if c.mode == CacheModeOff {
-		data, err := c.registry.GenerateData(resourceName, count)
-		if err != nil {
-			return nil, false
-		}
-		return data, true
-	}
-	
 	// Try local cache first if mode includes local
 	if c.mode == CacheModeLocal || c.mode == CacheModeAll {
 		c.mu.RLock()
@@ -248,19 +241,6 @@ func (c *Cache) Get(resourceName string, count int) ([]map[string]interface{}, b
 
 // GetByID retrieves a single item by ID from cache
 func (c *Cache) GetByID(resourceName string, id interface{}) (map[string]interface{}, bool) {
-	// Nothing is stored when cache is off, so every ID resolves to a generated item
-	if c.mode == CacheModeOff {
-		data, err := c.registry.GenerateData(resourceName, 1)
-		if err != nil || len(data) == 0 {
-			return nil, false
-		}
-		data[0]["id"] = id
-		if n, err := strconv.Atoi(fmt.Sprint(id)); err == nil {
-			data[0]["id"] = n
-		}
-		return data[0], true
-	}
-	
 	// Try local cache first if mode includes local
 	if c.mode == CacheModeLocal || c.mode == CacheModeAll {
 		c.mu.RLock()

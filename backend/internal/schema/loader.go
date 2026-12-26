@@ -4,6 +4,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
 	"io/fs"
 	"math"
 	"net/mail"
@@ -11,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -94,6 +96,7 @@ type Field struct {
 type Registry struct {
 	Schemas    map[string]*Schema
 	SchemasRaw map[string][]byte // original JSON bytes, safe to marshal without re-encoding
+	Seed       int64             // changes every generated dataset; set before serving
 }
 
 // NewRegistry creates a new schema registry
@@ -606,64 +609,97 @@ func (r *Registry) inferGeneratorType(prop PropertySchema) string {
 	}
 }
 
+// GenOptions picks which records to generate. The zero value is the default
+// dataset, which is the same on every call.
+type GenOptions struct {
+	Tenant string // each tenant has its own repeatable dataset
+	Locale string // BCP-47 tag such as "en-IN"; unsupported tags are ignored
+	Fresh  bool   // different random records on every call
+}
+
 // GenerateFromSchema generates fake data from a Schema struct directly,
 // without requiring it to be registered in the Registry.
-func (r *Registry) GenerateFromSchema(s *Schema, count int) ([]map[string]interface{}, error) {
+func (r *Registry) GenerateFromSchema(s *Schema, count int, opts GenOptions) []map[string]interface{} {
 	fields := r.SchemaToFields(s)
-	return r.generateRecords(fields, count)
-}
-
-// GenerateData generates fake data for a resource
-func (r *Registry) GenerateData(resourceName string, count int) ([]map[string]interface{}, error) {
-	schema, ok := r.GetSchema(resourceName)
-	if !ok {
-		return nil, fmt.Errorf("schema not found: %s", resourceName)
-	}
-
-	fields := r.SchemaToFields(schema)
-	return r.generateRecords(fields, count)
-}
-
-// GenerateDataWithLocale generates fake data for a resource using locale-specific values
-// for personal/location fields (names, cities, phone numbers, etc.).
-// locale should be a BCP-47 tag such as "en-IN", "ja-JP", "de-DE".
-// Unsupported locales fall back to the default (gofakeit) generators.
-func (r *Registry) GenerateDataWithLocale(resourceName string, count int, locale string) ([]map[string]interface{}, error) {
-	schema, ok := r.GetSchema(resourceName)
-	if !ok {
-		return nil, fmt.Errorf("schema not found: %s", resourceName)
-	}
-
-	fields := r.SchemaToFields(schema)
-	return r.generateRecordsWithLocale(fields, count, locale)
-}
-
-// GenerateFromSchemaWithLocale is like GenerateFromSchema but applies locale overrides.
-func (r *Registry) GenerateFromSchemaWithLocale(s *Schema, count int, locale string) ([]map[string]interface{}, error) {
-	fields := r.SchemaToFields(s)
-	return r.generateRecordsWithLocale(fields, count, locale)
-}
-
-// generateRecordsWithLocale generates records applying locale-aware field overrides.
-func (r *Registry) generateRecordsWithLocale(fields []Field, count int, locale string) ([]map[string]interface{}, error) {
-	info := GetLocaleInfo(locale)
-	records := make([]map[string]interface{}, count)
-
-	for i := 0; i < count; i++ {
-		record := make(map[string]interface{})
-		for _, field := range fields {
-			record[field.Name] = r.generateValueWithContextLocale(field, record, info)
+	firstID := 1
+	for _, field := range fields {
+		if min, ok := field.Args["min"].(float64); ok && isIntegerID(field) {
+			firstID = int(min)
 		}
-		records[i] = record
 	}
 
-	return records, nil
+	records := make([]map[string]interface{}, count)
+	for i := range records {
+		records[i] = r.generateRecord(s.Resource.Name, fields, firstID+i, opts)
+	}
+	return records
 }
 
-// generateValueWithContextLocale is the locale-aware version of generateValueWithContext.
-func (r *Registry) generateValueWithContextLocale(field Field, record map[string]interface{}, info *LocaleInfo) interface{} {
-	faker := gofakeit.New(0)
+// GenerateData generates the default dataset for a resource
+func (r *Registry) GenerateData(resourceName string, count int) ([]map[string]interface{}, error) {
+	return r.GenerateDataWith(resourceName, count, GenOptions{})
+}
 
+// GenerateDataWith generates the dataset for a resource that opts selects
+func (r *Registry) GenerateDataWith(resourceName string, count int, opts GenOptions) ([]map[string]interface{}, error) {
+	schema, ok := r.GetSchema(resourceName)
+	if !ok {
+		return nil, fmt.Errorf("schema not found: %s", resourceName)
+	}
+	return r.GenerateFromSchema(schema, count, opts), nil
+}
+
+// GenerateByID generates the record with the given ID. Unless opts.Fresh is set,
+// it is the same record that the resource's dataset holds under that ID.
+func (r *Registry) GenerateByID(resourceName, id string, opts GenOptions) (map[string]interface{}, error) {
+	schema, ok := r.GetSchema(resourceName)
+	if !ok {
+		return nil, fmt.Errorf("schema not found: %s", resourceName)
+	}
+
+	var recordID interface{} = id
+	if n, err := strconv.Atoi(id); err == nil {
+		recordID = n
+	}
+	record := r.generateRecord(schema.Resource.Name, r.SchemaToFields(schema), recordID, opts)
+	record["id"] = recordID
+	return record, nil
+}
+
+// isIntegerID reports whether a field is a numeric record ID. Those count up
+// from their minimum so that they are unique and can be looked up.
+func isIntegerID(field Field) bool {
+	return field.Name == "id" && (field.Generator == "random_int" || field.Generator == "number")
+}
+
+// generateRecord generates one record. Every value is seeded by its record's ID
+// and its own field name, so it does not depend on the page, the limit, or the
+// other fields in the schema.
+func (r *Registry) generateRecord(resource string, fields []Field, id interface{}, opts GenOptions) map[string]interface{} {
+	info := GetLocaleInfo(opts.Locale)
+	record := make(map[string]interface{}, len(fields))
+
+	// Later fields can reference earlier ones
+	for _, field := range fields {
+		if isIntegerID(field) {
+			record[field.Name] = id
+			continue
+		}
+		var seed uint64 // 0 makes gofakeit pick a random seed
+		if !opts.Fresh {
+			h := fnv.New64a()
+			fmt.Fprintf(h, "%d\x00%s\x00%s\x00%v\x00%s", r.Seed, opts.Tenant, resource, id, field.Name)
+			seed = h.Sum64()
+		}
+		record[field.Name] = r.generateValueWithContext(field, record, gofakeit.New(seed), info)
+	}
+
+	return record
+}
+
+// generateValueWithContext generates a value based on field type and previously generated fields
+func (r *Registry) generateValueWithContext(field Field, record map[string]interface{}, faker *gofakeit.Faker, info *LocaleInfo) interface{} {
+	// Handle derived fields that depend on other fields
 	switch field.Generator {
 	case "email":
 		return r.generateSmartEmail(record, faker)
@@ -672,10 +708,12 @@ func (r *Registry) generateValueWithContextLocale(field Field, record map[string
 	case "avatar":
 		return r.generateSmartAvatar(record, faker)
 	case "sentence":
+		// For title fields, generate more realistic titles
 		if field.Name == "title" {
 			return r.generateSmartTitle(faker)
 		}
 	case "paragraph":
+		// For body/description, generate context-aware content
 		if field.Name == "body" || field.Name == "description" {
 			if title, ok := record["title"].(string); ok && title != "" {
 				return r.generateSmartBody(title, faker)
@@ -726,53 +764,6 @@ func (r *Registry) generateValueLocale(field Field, faker *gofakeit.Faker, info 
 	case "zip", "zip_code":
 		if info.ZipFormat != "" {
 			return generateLocaleZip(info, faker)
-		}
-	}
-
-	return r.generateValue(field, faker)
-}
-
-// generateRecords generates multiple records using gofakeit
-func (r *Registry) generateRecords(fields []Field, count int) ([]map[string]interface{}, error) {
-	records := make([]map[string]interface{}, count)
-
-	for i := 0; i < count; i++ {
-		record := make(map[string]interface{})
-
-		// Generate fields, allowing later fields to reference earlier ones
-		for _, field := range fields {
-			value := r.generateValueWithContext(field, record)
-			record[field.Name] = value
-		}
-		records[i] = record
-	}
-
-	return records, nil
-}
-
-// generateValueWithContext generates a value based on field type and previously generated fields
-func (r *Registry) generateValueWithContext(field Field, record map[string]interface{}) interface{} {
-	faker := gofakeit.New(0)
-
-	// Handle derived fields that depend on other fields
-	switch field.Generator {
-	case "email":
-		return r.generateSmartEmail(record, faker)
-	case "username":
-		return r.generateSmartUsername(record, faker)
-	case "avatar":
-		return r.generateSmartAvatar(record, faker)
-	case "sentence":
-		// For title fields, generate more realistic titles
-		if field.Name == "title" {
-			return r.generateSmartTitle(faker)
-		}
-	case "paragraph":
-		// For body/description, generate context-aware content
-		if field.Name == "body" || field.Name == "description" {
-			if title, ok := record["title"].(string); ok && title != "" {
-				return r.generateSmartBody(title, faker)
-			}
 		}
 	}
 
@@ -936,6 +927,9 @@ func (r *Registry) generateSmartAvatar(record map[string]interface{}, faker *gof
 	return fmt.Sprintf("https://i.pravatar.cc/300?img=%d", faker.IntRange(1, 70))
 }
 
+// pastEnd is fixed so that generated past dates are the same every day.
+var pastEnd = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+
 // generateValue generates a single value based on field type
 func (r *Registry) generateValue(field Field, faker *gofakeit.Faker) interface{} {
 
@@ -1027,13 +1021,15 @@ func (r *Registry) generateValue(field Field, faker *gofakeit.Faker) interface{}
 
 	// Dates & Time
 	case "date":
-		return faker.Date().Format("2006-01-02")
+		return faker.DateRange(time.Date(1900, 1, 1, 0, 0, 0, 0, time.UTC), pastEnd).Format("2006-01-02")
 	case "past_date", "past":
-		return faker.PastDate().Format("2006-01-02T15:04:05Z07:00")
+		return faker.DateRange(pastEnd.AddDate(-3, 0, 0), pastEnd).Format(time.RFC3339)
 	case "future_date", "future":
-		return faker.FutureDate().Format("2006-01-02T15:04:05Z07:00")
+		// Next calendar year is always ahead, and only moves at New Year.
+		start := time.Date(time.Now().UTC().Year()+1, 1, 1, 0, 0, 0, 0, time.UTC)
+		return faker.DateRange(start, start.AddDate(1, 0, 0)).Format(time.RFC3339)
 	case "date_time":
-		return faker.Date().Format("2006-01-02T15:04:05Z07:00")
+		return faker.DateRange(time.Date(1900, 1, 1, 0, 0, 0, 0, time.UTC), pastEnd).Format(time.RFC3339)
 
 	// Text
 	case "word":
