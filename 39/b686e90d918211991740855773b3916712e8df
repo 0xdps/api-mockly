@@ -1,0 +1,49 @@
+backend/cmd/server/main.go
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 210
+  s_fd22a96a4b1f9b::t_29e36ac5a96ee1 207-209,211-214,217
+backend/worker/worker.test.mjs
+  s_fd22a96a4b1f9b::t_2c960ab78ecdd3 76-86,189-196,218
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 211
+  s_fd22a96a4b1f9b::t_84f462fe71189d 197
+backend/API_DOCUMENTATION.md
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 49,52,89-91,508,617,625,824,897,989
+backend/internal/app/router.go
+  s_fd22a96a4b1f9b::t_29e36ac5a96ee1 19-22,30-38,40-42,235-236,269,275,286,288-289,295,297-298
+backend/README.md
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 11-13
+README.md
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 25
+backend/internal/cache/cache.go
+  s_fd22a96a4b1f9b::t_2c960ab78ecdd3 6
+  s_fd22a96a4b1f9b::t_29e36ac5a96ee1 251,253-261,419-422,495-498
+frontend/app/docs/page.tsx
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 258-260,284,303,453-454,680
+backend/internal/handlers/handlers_test.go
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 990-994,998
+  s_fd22a96a4b1f9b::t_2c960ab78ecdd3 973-989,995-997,999-1015
+backend/cmd/worker/main.go
+  s_fd22a96a4b1f9b::t_29e36ac5a96ee1 31-34,36,49
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 35
+backend/internal/auth/middleware.go
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 74-85
+backend/internal/handlers/dynamic.go
+  s_fd22a96a4b1f9b::t_29e36ac5a96ee1 477,524,530,540,548-549,552,568-569,595,599-602
+frontend/app/llms.txt/route.ts
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 23,63-65,152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "39b686e90d918211991740855773b3916712e8df",
+  "prompts": {},
+  "sessions": {
+    "s_fd22a96a4b1f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd7b6852-8e67-4a5a-a974-d302cc2caf8b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
