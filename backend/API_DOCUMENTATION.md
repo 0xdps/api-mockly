@@ -516,7 +516,9 @@ curl -X POST -H "X-API-Key: mk_your_key" -H "Idempotency-Key: unique-key-123" \
 - Echoes or provides the request ID
 
 **X-Cache**
-- Cache status: `HIT`, `MISS`, or `BYPASS`
+- `HIT`: served from a cache
+- `MISS`: the same repeatable data, generated for this request
+- `BYPASS`: generated for this request because of `skip_cache`, `locale` or `X-Tenant-ID`
 
 **X-Total-Count** (collection endpoints)
 - Total number of items available
@@ -578,23 +580,31 @@ curl "https://api.lemock.dev/products?flakyRate=1.0"
 }
 ```
 
+### Repeatable Data
+
+The same request returns the same records every time, so you can use them in tests and snapshots.
+
+- Every built-in collection has 100 records with IDs 1 to 100. `limit`, `page` and `offset` choose which ones you get and never change them.
+- `GET /products/42` returns the same record that `/products` lists under ID 42. IDs above 100 also return a repeatable record.
+- Each `X-Tenant-ID` and each `locale` has its own repeatable records.
+- Past dates never change. Future dates fall in the next calendar year, so they change once a year, on 1 January (UTC).
+
 ### Cache Control
 
-Control caching behavior.
+Get different random data on every request.
 
 **Parameter:** `skip_cache=true` or `skip_cache=1`
-- Bypass cache and generate fresh data
+- Generates fresh random data instead of the repeatable records
 - Useful for testing with different data sets
 - Response header: `X-Cache: BYPASS`
 
 **Examples:**
 
 ```bash
-# Normal request (uses cache)
+# Normal request (same records every time)
 curl "https://api.lemock.dev/products?limit=10"
-# Response: X-Cache: HIT
 
-# Bypass cache (fresh data)
+# Fresh random data
 curl "https://api.lemock.dev/products?limit=10&skip_cache=true"
 # Response: X-Cache: BYPASS
 ```

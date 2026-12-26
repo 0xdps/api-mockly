@@ -2,6 +2,7 @@ package cache
 
 import (
 	"fmt"
+	"reflect"
 	"sync"
 	"testing"
 	"time"
@@ -190,26 +191,14 @@ func TestCache_Get_LocalMode_Miss(t *testing.T) {
 	}
 }
 
-func TestCache_Get_OffMode_GeneratesOnDemand(t *testing.T) {
+func TestCache_OffMode_AlwaysMisses(t *testing.T) {
 	cache, _ := setupTestCache(t, CacheModeOff)
 
-	resource := "users"
-	count := 5
-
-	// Should generate data on-demand even without warmup
-	data, found := cache.Get(resource, count)
-
-	if !found {
-		t.Fatal("Expected to find data (generated on-demand)")
+	if _, found := cache.Get("users", 5); found {
+		t.Error("Get found data in a cache that is off")
 	}
-
-	if len(data) != count {
-		t.Errorf("Expected %d items, got %d", count, len(data))
-	}
-
-	// Cache should still be empty
-	if len(cache.Data[resource]) > 0 {
-		t.Error("Off mode should not cache data")
+	if _, found := cache.GetByID("users", 1); found {
+		t.Error("GetByID found an item in a cache that is off")
 	}
 }
 
@@ -939,11 +928,6 @@ func TestCache_AddItemWithEmptyMap(t *testing.T) {
 }
 
 func TestCache_SeedConsistency(t *testing.T) {
-	// Note: gofakeit's global seed affects all uses, so consistency across
-	// separate cache instances depends on call order and timing.
-	// This test verifies that using the same seed produces the same data
-	// when called in the same way.
-
 	registry := schema.NewRegistry()
 	if err := registry.LoadEmbeddedSchemas(); err != nil {
 		t.Fatalf("Failed to load schemas: %v", err)
@@ -980,16 +964,9 @@ func TestCache_SeedConsistency(t *testing.T) {
 
 	data2 := cache2.Data[resource]
 
-	if len(data1) != len(data2) {
-		t.Errorf("Data length mismatch: %d vs %d", len(data1), len(data2))
+	if len(data1) == 0 || !reflect.DeepEqual(data1, data2) {
+		t.Error("The same seed produced different data")
 	}
-
-	// Verify both caches have data (seed is working)
-	if len(data1) == 0 || len(data2) == 0 {
-		t.Error("Cache generated no data with specified seed")
-	}
-
-	t.Logf("Seed %d generated %d items per cache", config.Seed, len(data1))
 }
 
 func TestCache_DifferentSeedsProduceDifferentData(t *testing.T) {
@@ -1035,15 +1012,8 @@ func TestCache_DifferentSeedsProduceDifferentData(t *testing.T) {
 	data1 := cache1.Data[resource]
 	data2 := cache2.Data[resource]
 
-	if len(data1) > 0 && len(data2) > 0 {
-		id1 := data1[0]["id"]
-		id2 := data2[0]["id"]
-
-		// IDs should be different with different seeds
-		// (though there's a tiny chance they could match randomly)
-		if id1 == id2 {
-			t.Log("Warning: IDs matched despite different seeds (unlikely but possible)")
-		}
+	if len(data1) == 0 || reflect.DeepEqual(data1, data2) {
+		t.Error("Different seeds produced the same data")
 	}
 }
 

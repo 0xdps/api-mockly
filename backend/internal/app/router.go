@@ -3,7 +3,6 @@ package app
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"strings"
 
 	"github.com/0xdps/api-mock/go/internal/cache"
@@ -124,110 +123,8 @@ func NewRouter(registry *schema.Registry, apiCache *cache.Cache, options RouterO
 		})
 
 		// Group resource endpoints: /{group}/{resource}
-		r.Get("/"+gn+"/{resource}", func(w http.ResponseWriter, req *http.Request) {
-			resourceName := chi.URLParam(req, "resource")
-
-			// Verify the resource belongs to this group
-			groupResources := registry.GetResourceNamesByGroup(gn)
-			found := false
-			for _, res := range groupResources {
-				if res == resourceName {
-					found = true
-					break
-				}
-			}
-
-			if !found {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(404)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": "Resource not found in this group",
-				})
-				return
-			}
-
-			// Get count parameter
-			countStr := req.URL.Query().Get("count")
-			count := 10
-			if countStr != "" {
-				if c, err := strconv.Atoi(countStr); err == nil && c > 0 {
-					count = c
-					if count > 100 {
-						count = 100
-					}
-				}
-			}
-
-			// Generate data using the schema
-			data, err := registry.GenerateData(resourceName, count)
-			if err != nil {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(500)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": err.Error(),
-				})
-				return
-			}
-
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(data)
-		})
-
-		r.Get("/"+gn+"/{resource}/{id}", func(w http.ResponseWriter, req *http.Request) {
-			resourceName := chi.URLParam(req, "resource")
-			id := chi.URLParam(req, "id")
-
-			// Verify the resource belongs to this group
-			groupResources := registry.GetResourceNamesByGroup(gn)
-			found := false
-			for _, res := range groupResources {
-				if res == resourceName {
-					found = true
-					break
-				}
-			}
-
-			if !found {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(404)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": "Resource not found in this group",
-				})
-				return
-			}
-
-			// Generate a single item
-			data, err := registry.GenerateData(resourceName, 1)
-			if err != nil {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(500)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": err.Error(),
-				})
-				return
-			}
-
-			if len(data) == 0 {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(404)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": "Resource not found",
-				})
-				return
-			}
-
-			// Set the ID to the requested ID
-			item := data[0]
-			if idNum, err := strconv.Atoi(id); err == nil {
-				item["id"] = idNum
-			} else {
-				item["id"] = id
-			}
-
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(item)
-		})
-
+		r.Get("/"+gn+"/{resource}", dynamicHandler.GetGroupResourceCollection(gn))
+		r.Get("/"+gn+"/{resource}/{id}", dynamicHandler.GetGroupResourceSingle(gn))
 	}
 
 	// API routes - automatically generated from schemas with custom paths

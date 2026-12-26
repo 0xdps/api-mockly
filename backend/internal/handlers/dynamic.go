@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"time"
 
@@ -31,17 +32,7 @@ func NewDynamicHandler(registry *schema.Registry, c *cache.Cache) *DynamicHandle
 // GetCollection returns a collection of items for a resource
 func (h *DynamicHandler) GetCollection(resourceName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		// Get context values
 		ctx := r.Context()
-
-		// Check if cache should be bypassed (check both context and request for robustness)
-		skipCache := middleware.ShouldSkipCache(ctx) || shouldSkipCache(r)
-
-		// locale overrides name/location/phone generators; bypass cache when set
-		locale := r.URL.Query().Get("locale")
-		if locale != "" {
-			skipCache = true
-		}
 
 		// Get pagination params (defaults: page=1, limit=10)
 		pagination, hasPagination := middleware.GetPagination(ctx)
@@ -61,53 +52,12 @@ func (h *DynamicHandler) GetCollection(resourceName string) http.HandlerFunc {
 		// Parse filters from query parameters
 		filterList := filters.ParseFilters(r.URL.Query())
 
-		var data []map[string]interface{}
-		var err error
-
-		// Bound the generated dataset independently of the requested page.
-		generateCount := count * 10
-		if hasPagination {
-			if pagination.Offset >= maxGeneratedRecords {
-				respondJSON(w, http.StatusOK, middleware.NewPaginatedResponse(
-					[]map[string]any{}, pagination, maxGeneratedRecords,
-				))
-				return
-			}
-			generateCount = max(generateCount, pagination.Offset+count)
-		}
-		generateCount = min(maxGeneratedRecords, generateCount)
-
-		if skipCache {
-			// Generate fresh data (bypass cache), applying locale overrides if requested
-			if locale != "" {
-				data, err = h.registry.GenerateDataWithLocale(resourceName, generateCount, locale)
-			} else {
-				data, err = h.registry.GenerateData(resourceName, generateCount)
-			}
-			if err != nil {
-				respondJSON(w, http.StatusInternalServerError, map[string]string{
-					"error": err.Error(),
-				})
-				return
-			}
-			w.Header().Set("X-Cache", "BYPASS")
-		} else {
-			// Try to get data from cache
-			var found bool
-			data, found = h.cache.Get(resourceName, generateCount)
-			if !found {
-				// Fallback: generate data on the fly (shouldn't happen after warmup)
-				data, err = h.registry.GenerateData(resourceName, generateCount)
-				if err != nil {
-					respondJSON(w, http.StatusInternalServerError, map[string]string{
-						"error": err.Error(),
-					})
-					return
-				}
-				w.Header().Set("X-Cache", "MISS")
-			} else {
-				w.Header().Set("X-Cache", "HIT")
-			}
+		data, err := h.records(w, r, resourceName)
+		if err != nil {
+			respondJSON(w, http.StatusInternalServerError, map[string]string{
+				"error": err.Error(),
+			})
+			return
 		}
 
 		// Apply search if present
@@ -154,83 +104,54 @@ func (h *DynamicHandler) GetCollection(resourceName string) http.HandlerFunc {
 // GetSingle returns a single item for a resource
 func (h *DynamicHandler) GetSingle(resourceName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		// Get the ID from URL
-		id := chi.URLParam(r, "id")
-
-		// Check if cache should be bypassed
-		skipCache := shouldSkipCache(r)
-
-		var item map[string]interface{}
-
-		if skipCache {
-			// Generate fresh data (bypass cache)
-			data, err := h.registry.GenerateData(resourceName, 1)
-			if err != nil {
-				respondJSON(w, http.StatusInternalServerError, map[string]string{
-					"error": err.Error(),
-				})
-				return
-			}
-			if len(data) == 0 {
-				respondJSON(w, http.StatusNotFound, map[string]string{
-					"error": "Resource not found",
-				})
-				return
-			}
-			item = data[0]
-			w.Header().Set("X-Cache", "BYPASS")
-		} else {
-			// Try to get item by ID from cache
-			var found bool
-			item, found = h.cache.GetByID(resourceName, id)
-			if found {
-				w.Header().Set("X-Cache", "HIT")
-				// Set the ID to the requested ID before returning
-				if idNum, err := strconv.Atoi(id); err == nil {
-					item["id"] = idNum
-				} else {
-					item["id"] = id
-				}
-				respondJSON(w, http.StatusOK, item)
-				return
-			}
-
-			// If not found in cache, get first item and set the requested ID
-			data, found := h.cache.Get(resourceName, 1)
-			if !found || len(data) == 0 {
-				// Fallback: generate on the fly
-				var err error
-				data, err = h.registry.GenerateData(resourceName, 1)
-				if err != nil {
-					respondJSON(w, http.StatusInternalServerError, map[string]string{
-						"error": err.Error(),
-					})
-					return
-				}
-				w.Header().Set("X-Cache", "MISS")
-			} else {
-				w.Header().Set("X-Cache", "PARTIAL")
-			}
-
-			if len(data) == 0 {
-				respondJSON(w, http.StatusNotFound, map[string]string{
-					"error": "Resource not found",
-				})
-				return
-			}
-
-			item = data[0]
+		item, err := h.record(w, r, resourceName, chi.URLParam(r, "id"))
+		if err != nil {
+			respondJSON(w, http.StatusInternalServerError, map[string]string{
+				"error": err.Error(),
+			})
+			return
 		}
-
-		// Set the ID to the requested ID
-		if idNum, err := strconv.Atoi(id); err == nil {
-			item["id"] = idNum
-		} else {
-			item["id"] = id
-		}
-
 		respondJSON(w, http.StatusOK, item)
 	}
+}
+
+// genOptions reads which dataset a request asks for.
+func genOptions(r *http.Request) schema.GenOptions {
+	tenant, _ := middleware.GetTenantID(r.Context())
+	return schema.GenOptions{
+		Tenant: tenant,
+		Locale: r.URL.Query().Get("locale"),
+		Fresh:  middleware.ShouldSkipCache(r.Context()) || shouldSkipCache(r),
+	}
+}
+
+// records returns every record of a resource and sets X-Cache. The cache only
+// holds the default dataset, so any other one is generated.
+func (h *DynamicHandler) records(w http.ResponseWriter, r *http.Request, resourceName string) ([]map[string]interface{}, error) {
+	opts := genOptions(r)
+	if opts != (schema.GenOptions{}) {
+		w.Header().Set("X-Cache", "BYPASS")
+	} else if data, found := h.cache.Get(resourceName, maxCachedRecords); found {
+		w.Header().Set("X-Cache", "HIT")
+		return data, nil
+	} else {
+		w.Header().Set("X-Cache", "MISS")
+	}
+	return h.registry.GenerateDataWith(resourceName, datasetSize, opts)
+}
+
+// record returns one record of a resource and sets X-Cache, like records does.
+func (h *DynamicHandler) record(w http.ResponseWriter, r *http.Request, resourceName, id string) (map[string]interface{}, error) {
+	opts := genOptions(r)
+	if opts != (schema.GenOptions{}) {
+		w.Header().Set("X-Cache", "BYPASS")
+	} else if item, found := h.cache.GetByID(resourceName, id); found {
+		w.Header().Set("X-Cache", "HIT")
+		return item, nil
+	} else {
+		w.Header().Set("X-Cache", "MISS")
+	}
+	return h.registry.GenerateByID(resourceName, id, opts)
 }
 
 // GetResourceMetadata returns metadata about a resource
@@ -306,167 +227,37 @@ func (h *DynamicHandler) GetGroupInfo() http.HandlerFunc {
 }
 
 // GetGroupResourceCollection returns collection data for a resource within a group
-func (h *DynamicHandler) GetGroupResourceCollection() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		groupName := chi.URLParam(r, "group")
-		resourceName := chi.URLParam(r, "resource")
-
-		// Verify the resource belongs to this group
-		groupResources := h.registry.GetResourceNamesByGroup(groupName)
-		found := false
-		for _, res := range groupResources {
-			if res == resourceName {
-				found = true
-				break
-			}
-		}
-
-		if !found {
-			respondJSON(w, http.StatusNotFound, map[string]string{
-				"error": "Resource not found in this group",
+func (h *DynamicHandler) GetGroupResourceCollection(groupName string) http.HandlerFunc {
+	return h.inGroup(groupName, func(w http.ResponseWriter, r *http.Request, resourceName string) {
+		data, err := h.records(w, r, resourceName)
+		if err != nil {
+			respondJSON(w, http.StatusInternalServerError, map[string]string{
+				"error": err.Error(),
 			})
 			return
 		}
-
-		// Get count parameter
-		count := getCountParam(r, 10)
-
-		// Check if cache should be bypassed
-		skipCache := shouldSkipCache(r)
-
-		var data []map[string]interface{}
-		var err error
-
-		if skipCache {
-			// Generate fresh data (bypass cache)
-			data, err = h.registry.GenerateData(resourceName, count)
-			if err != nil {
-				respondJSON(w, http.StatusInternalServerError, map[string]string{
-					"error": err.Error(),
-				})
-				return
-			}
-			w.Header().Set("X-Cache", "BYPASS")
-		} else {
-			// Get data from cache
-			var found bool
-			data, found = h.cache.Get(resourceName, count)
-			if !found {
-				// Fallback: generate data on the fly
-				data, err = h.registry.GenerateData(resourceName, count)
-				if err != nil {
-					respondJSON(w, http.StatusInternalServerError, map[string]string{
-						"error": err.Error(),
-					})
-					return
-				}
-				w.Header().Set("X-Cache", "MISS")
-			} else {
-				w.Header().Set("X-Cache", "HIT")
-			}
-		}
-
-		respondJSON(w, http.StatusOK, data)
-	}
+		respondJSON(w, http.StatusOK, data[:min(getCountParam(r, 10), len(data))])
+	})
 }
 
 // GetGroupResourceSingle returns a single item for a resource within a group
-func (h *DynamicHandler) GetGroupResourceSingle() http.HandlerFunc {
+func (h *DynamicHandler) GetGroupResourceSingle(groupName string) http.HandlerFunc {
+	return h.inGroup(groupName, func(w http.ResponseWriter, r *http.Request, resourceName string) {
+		h.GetSingle(resourceName)(w, r)
+	})
+}
+
+// inGroup answers 404 unless the {resource} in the URL belongs to the group.
+func (h *DynamicHandler) inGroup(groupName string, next func(http.ResponseWriter, *http.Request, string)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		groupName := chi.URLParam(r, "group")
 		resourceName := chi.URLParam(r, "resource")
-		id := chi.URLParam(r, "id")
-
-		// Verify the resource belongs to this group
-		groupResources := h.registry.GetResourceNamesByGroup(groupName)
-		found := false
-		for _, res := range groupResources {
-			if res == resourceName {
-				found = true
-				break
-			}
-		}
-
-		if !found {
+		if !slices.Contains(h.registry.GetResourceNamesByGroup(groupName), resourceName) {
 			respondJSON(w, http.StatusNotFound, map[string]string{
 				"error": "Resource not found in this group",
 			})
 			return
 		}
-
-		// Check if cache should be bypassed
-		skipCache := shouldSkipCache(r)
-
-		var item map[string]interface{}
-
-		if skipCache {
-			// Generate fresh data (bypass cache)
-			data, err := h.registry.GenerateData(resourceName, 1)
-			if err != nil {
-				respondJSON(w, http.StatusInternalServerError, map[string]string{
-					"error": err.Error(),
-				})
-				return
-			}
-			if len(data) == 0 {
-				respondJSON(w, http.StatusNotFound, map[string]string{
-					"error": "Resource not found",
-				})
-				return
-			}
-			item = data[0]
-			w.Header().Set("X-Cache", "BYPASS")
-		} else {
-			// Try to get item by ID from cache
-			var found bool
-			item, found = h.cache.GetByID(resourceName, id)
-			if found {
-				w.Header().Set("X-Cache", "HIT")
-				// Set the ID to the requested ID before returning
-				if idNum, err := strconv.Atoi(id); err == nil {
-					item["id"] = idNum
-				} else {
-					item["id"] = id
-				}
-				respondJSON(w, http.StatusOK, item)
-				return
-			}
-
-			// If not found in cache, get first item and set the requested ID
-			data, found := h.cache.Get(resourceName, 1)
-			if !found || len(data) == 0 {
-				// Fallback: generate on the fly
-				var err error
-				data, err = h.registry.GenerateData(resourceName, 1)
-				if err != nil {
-					respondJSON(w, http.StatusInternalServerError, map[string]string{
-						"error": err.Error(),
-					})
-					return
-				}
-				w.Header().Set("X-Cache", "MISS")
-			} else {
-				w.Header().Set("X-Cache", "PARTIAL")
-			}
-
-			if len(data) == 0 {
-				respondJSON(w, http.StatusNotFound, map[string]string{
-					"error": "Resource not found",
-				})
-				return
-			}
-
-			item = data[0]
-		}
-
-		// Set the ID to the requested ID
-		if idNum, err := strconv.Atoi(id); err == nil {
-			item["id"] = idNum
-		} else {
-			item["id"] = id
-		}
-
-		respondJSON(w, http.StatusOK, item)
+		next(w, r, resourceName)
 	}
 }
 
@@ -538,6 +329,12 @@ func (h *DynamicHandler) PutSingle(resourceName string) http.HandlerFunc {
 		}
 
 		item, found := h.cache.GetByID(resourceName, id)
+		if !found && !h.cache.Enabled() {
+			// Nothing is stored, so every ID resolves to its generated record.
+			var err error
+			item, err = h.registry.GenerateByID(resourceName, id, genOptions(r))
+			found = err == nil
+		}
 		if !found {
 			respondJSON(w, http.StatusNotFound, map[string]string{
 				"error": "Item not found",
@@ -597,8 +394,9 @@ func (h *DynamicHandler) DeleteSingle(resourceName string) http.HandlerFunc {
 }
 
 const (
-	maxGeneratedRecords = 1000
-	maxWriteBody        = 256 << 10
+	datasetSize      = 100  // records in every generated collection, with IDs 1 to 100
+	maxCachedRecords = 1000 // a cached collection can grow past datasetSize through POST
+	maxWriteBody     = 256 << 10
 )
 
 // getCountParam extracts and validates count parameter
@@ -621,24 +419,15 @@ func getCountParam(r *http.Request, defaultCount int) int {
 	return count
 }
 
-// shouldSkipCache checks if cache should be bypassed for this request
+// shouldSkipCache checks if the request asks for fresh random data. Cache-Control
+// does not count: browsers send it on reloads and with dev tools open.
 func shouldSkipCache(r *http.Request) bool {
 	// Check query parameter: ?nocache=true or ?fresh=true
 	if r.URL.Query().Get("nocache") == "true" || r.URL.Query().Get("fresh") == "true" {
 		return true
 	}
 
-	// Check headers: X-No-Cache: true or Cache-Control: no-cache
-	if r.Header.Get("X-No-Cache") == "true" {
-		return true
-	}
-
-	cacheControl := r.Header.Get("Cache-Control")
-	if cacheControl == "no-cache" || cacheControl == "no-store" {
-		return true
-	}
-
-	return false
+	return r.Header.Get("X-No-Cache") == "true"
 }
 
 // respondJSON writes JSON response
