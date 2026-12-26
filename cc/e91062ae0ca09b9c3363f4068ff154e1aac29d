@@ -1,0 +1,21 @@
+backend/internal/schema/loader_test.go
+  s_fd22a96a4b1f9b::t_d9dc79f2889b90 1-26
+backend/internal/schema/loader.go
+  s_fd22a96a4b1f9b::t_d9dc79f2889b90 866-871
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cce91062ae0ca09b9c3363f4068ff154e1aac29d",
+  "prompts": {},
+  "sessions": {
+    "s_fd22a96a4b1f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd7b6852-8e67-4a5a-a974-d302cc2caf8b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
