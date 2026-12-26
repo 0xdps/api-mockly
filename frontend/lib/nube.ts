@@ -32,6 +32,17 @@ export function buildAuthedClient(token: string): NubeAuthClient {
   return new NubeAuthClient({ gatewayUrl: GATEWAY_URL, appId: APP_ID, sessionToken: token })
 }
 
+/**
+ * End the session at nube-auth. Called directly because the client's logout()
+ * omits the app ID, and the gateway then rejects the cross-origin request.
+ */
+export async function endSession(token: string): Promise<void> {
+  await fetch(`${GATEWAY_URL}/v1/auth/logout?app=${encodeURIComponent(APP_ID)}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+}
+
 /** Build an authenticated client or throw if no token is stored. */
 export function requireAuthedClient(): NubeAuthClient {
   const token = getStoredToken()
@@ -66,7 +77,9 @@ export async function exchangeOAuthCode(code: string): Promise<{ token: string }
     localStorage.removeItem(VERIFIER_KEY)
     return { token: result.sessionToken }
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err)
+    // The client leaves the message empty when the gateway's error is a plain string.
+    const status = (err as { status?: number }).status
+    const msg = (err instanceof Error ? err.message : String(err)) || `NubeAuth returned ${status ?? 'an unknown error'}`
     console.error('[nube] exchangeCode failed:', msg)
     return { error: msg }
   }

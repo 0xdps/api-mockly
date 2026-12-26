@@ -22,7 +22,7 @@
 - 💡 **Realistic Data** — Powered by gofakeit with 50+ generators
 - ⚡ **Fast** — Redis + in-memory cache (<1ms responses)
 - 🔄 **Consistent** — Fixed seed ensures reproducible results across restarts
-- 🆓 **Free Forever** — No rate limits, no account required for built-in resources
+- 🆓 **Free Forever** — No rate limits, no account required to read built-in resources (writes need a free API key)
 
 ### Query Features
 

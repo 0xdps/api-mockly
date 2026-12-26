@@ -20,7 +20,7 @@ https://api.lemock.dev
 
 Two tiers:
 
-1. **Public built-in resources** — No authentication required
+1. **Public built-in resources** — No authentication required to read; POST, PUT and DELETE need a personal \`mk_\` API key
    \`GET https://api.lemock.dev/{resource}\`
 
 2. **User-created templates** — API key required
@@ -60,6 +60,9 @@ curl -H "Authorization: Bearer mk_your_key" "https://api.lemock.dev/t/template-i
 - \`GET /{resource}\` — paginated list of items
 - \`GET /{resource}/{id}\` — single item by numeric ID
 - \`GET /{resource}/meta\` — JSON Schema definition for the resource
+- \`POST /{resource}\` — returns your item with a new ID (requires a personal API key)
+- \`PUT /{resource}/{id}\` — returns the item with your fields applied (requires a personal API key)
+- \`DELETE /{resource}/{id}\` — returns 204 (requires a personal API key)
 - \`GET /t/{templateId}\` — user template endpoint (requires API key)
 - \`GET /v1/{slug}\` — featured template shorthand (same as /{resource})
 
@@ -146,7 +149,7 @@ Response headers: \`X-Cache\` (HIT/MISS/BYPASS), \`X-Total-Count\`, \`X-Request-
 
 ## What LeMock Cannot Do
 
-- Data is not persisted — POST/PUT/PATCH/DELETE accept requests but don't modify stored state
+- Data is not persisted — POST, PUT and DELETE return realistic responses but don't change stored data
 - No querying across multiple resources in one call
 - No GraphQL or WebSocket endpoints
 - No real authentication on the API itself (dashboard auth is separate)
