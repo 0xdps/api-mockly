@@ -237,41 +237,9 @@ Prefixes:
 
 ## Available Data Generators
 
-When creating schemas, you can use these generators:
+Set `x-generator` on a field to choose what goes in it. The [docs list every generator](https://www.lemock.dev/docs#generators), and the source is `generateValue` in [`backend/internal/schema/loader.go`](./backend/internal/schema/loader.go).
 
-**Personal:**
-
-- `name`, `first_name`, `last_name`, `email`, `username`, `password`
-
-**Address:**
-
-- `address`, `city`, `state`, `country`, `zip_code`, `latitude`, `longitude`
-
-**Company:**
-
-- `company`, `job`, `catch_phrase`
-
-**Internet:**
-
-- `url`, `domain_name`, `ipv4`, `ipv6`, `uuid`, `mac_address`
-
-**Dates:**
-
-- `date`, `date_time`, `past_date`, `future_date`
-
-**Text:**
-
-- `word`, `sentence`, `paragraph`, `text`
-
-**Numbers:**
-
-- `random_int`, `random_digit`, `random_number`
-
-**Other:**
-
-- `phone_number`, `boolean`, `user_agent`
-
-See [gofakeit documentation](https://github.com/brianvoe/gofakeit) for more.
+If you add a generator, add its name to `GENERATORS` in [`frontend/lib/reference.ts`](./frontend/lib/reference.ts) too. `pnpm --filter @lemock/frontend test` fails until the two match.
 
 ## Testing
 

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { Icon } from './Icon'
 import { Field } from './ui'
 
@@ -24,6 +25,7 @@ export const EXAMPLE_SCHEMA = JSON.stringify({
 export function schemaProblem(text: string) {
   try {
     const schema = JSON.parse(text)
+    if (schema?.type !== 'object') return 'The schema needs "type": "object" at the top.'
     if (!schema?.properties || Object.keys(schema.properties).length === 0) return 'The schema needs at least one field under "properties".'
   } catch {
     return 'The schema isn’t valid JSON. Look for a missing comma or quote.'
@@ -47,6 +49,7 @@ export function SchemaEditor({ value, onChange }: { value: string; onChange: (va
       </div>
       <details className="mt-4">
         <summary className="link w-fit">What can x-generator be?</summary>
+        <p className="mt-4">The most useful ones. <Link href="/docs#generators" className="link">See all of them</Link></p>
         <dl className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
           {GENERATORS.map(([name, meaning]) => <div key={name}><dt className="inline font-mono text-sm font-medium">{name}</dt>{' '}<dd className="inline text-base">{meaning}</dd></div>)}
         </dl>

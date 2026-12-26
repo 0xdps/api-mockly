@@ -97,6 +97,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Here because it needs Node 24 to load TypeScript, and compares the docs with the Go source.
+      - run: pnpm --filter @lemock/frontend test
+
       - run: pnpm --filter @lemock/backend worker:test
         env:
           WRANGLER_SEND_METRICS: "false"

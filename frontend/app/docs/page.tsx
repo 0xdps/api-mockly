@@ -7,6 +7,7 @@ import { Waiter } from '@/components/bistro/Waiter'
 import { Page } from '@/components/Page'
 import { groupIcon, type IconName } from '@/lib/icons'
 import { groups } from '@/lib/menu'
+import { ENDPOINTS, ERRORS, GENERATORS, HEADERS, LIMITS, LOCALES, OPERATORS, PARAMETERS, TEMPLATE_RULES } from '@/lib/reference'
 
 export const metadata: Metadata = {
   title: 'API Documentation | LeMock',
@@ -31,6 +32,8 @@ const CONTENTS: [string, string, IconName][] = [
   ['middleware', 'Slow, broken and tenant data', 'delay'],
   ['response-format', 'Response format', 'braces'],
   ['auth', 'API keys', 'key'],
+  ['templates', 'Your own templates', 'card'],
+  ['errors', 'Errors', 'chaos'],
   ['resources', 'All resources', 'menu'],
   ['limits', 'Limits', 'cup'],
   ['ai', 'Use with AI', 'robot'],
@@ -48,7 +51,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[34rem] text-left text-base">
+      <table className={`w-full text-left text-base ${head.length > 2 ? 'min-w-[34rem]' : ''}`}>
         <thead>
           <tr className="border-b-[3px] border-ink">{head.map((title) => <th key={title} scope="col" className="py-2 pr-6 font-bold">{title}</th>)}</tr>
         </thead>
@@ -106,7 +109,7 @@ curl "https://api.lemock.dev/orders?sort=total&fields=id,customer_name,total"`} 
           <Section id="build" title="Build with a mock">
             <p>Use LeMock while your backend is being written, then point at the real one.</p>
             <ol className="list-decimal space-y-4 pl-6 marker:font-bold">
-              <li>Agree on the shape with whoever is writing the backend. Start from <Link href="/templates" className="link">something on the menu</Link>, or save your own schema as a <Link href="#auth" className="link">template</Link>.</li>
+              <li>Agree on the shape with whoever is writing the backend. Start from <Link href="/templates" className="link">something on the menu</Link>, or save your own schema as a <Link href="#templates" className="link">template</Link>.</li>
               <li>Keep the base URL in one place.</li>
               <li>Build every screen against the mock.</li>
               <li>Change that one line when the backend is ready.</li>
@@ -145,71 +148,29 @@ test('a failed request is reported', async () => {
           </Section>
 
           <Section id="endpoints" title="Endpoints">
-            <Table
-              head={['Request', 'What you get']}
-              rows={[
-                ['GET /{resource}', 'A page of records'],
-                ['GET /{resource}/{id}', 'One record. The list holds IDs 1 to 100'],
-                ['GET /{resource}/meta', 'The JSON Schema behind the resource'],
-                ['POST /{resource}', 'Your item back with a new ID. Needs a personal API key'],
-                ['PUT /{resource}/{id}', 'The record with your changes. Needs a personal API key'],
-                ['DELETE /{resource}/{id}', 'An empty 204. Needs a personal API key'],
-                ['GET /t/{templateId}', 'Records from a saved template. Needs an API key'],
-                ['GET /status/{code}', 'That status code, for example /status/418'],
-                ['GET /delay/{ms}', 'A reply after that many milliseconds'],
-                ['ANY /echo', 'Your own request, described back to you'],
-              ]}
-            />
-            <p>Writes are never saved. They return what a real API would, and the data stays as it was.</p>
+            <Table head={['Request', 'What you get']} rows={ENDPOINTS} />
           </Section>
 
           <Section id="query-params" title="Query parameters">
-            <Table
-              head={['Parameter', 'Default', 'What it does']}
-              rows={[
-                ['limit', '10', 'Records per page, from 1 to 100'],
-                ['page', '1', 'Which page'],
-                ['offset', '', 'Where to start. Used instead of page'],
-                ['sort', '', 'The field to sort by'],
-                ['order', 'asc', 'asc or desc'],
-                ['q', '', 'Search text'],
-                ['search_fields', 'all', 'Which fields to search, separated by commas'],
-                ['fields', 'all', 'Which fields to return, separated by commas'],
-                ['{field}', '', 'Filter on a field, for example status=active'],
-                ['locale', '', 'Names, cities and phone numbers from another country'],
-                ['delay', '0', 'Milliseconds to wait, up to 30,000'],
-                ['flakyRate', '0', 'Chance of a 503, from 0 to 1'],
-                ['skip_cache', 'false', 'Different random records on every request'],
-              ]}
-            />
+            <Table head={['Parameter', 'Default', 'What it does']} rows={PARAMETERS} />
           </Section>
 
           <Section id="filtering" title="Filtering">
-            <p>Put an operator after the field name.</p>
-            <Table
-              head={['Operator', 'Means', 'Example']}
-              rows={[
-                ['=', 'is', <C key="e">?category=Electronics</C>],
-                ['!=', 'is not', <C key="e">?status!=inactive</C>],
-                ['> and >=', 'more than, at least', <C key="e">?price&gt;=100</C>],
-                ['< and <=', 'less than, at most', <C key="e">?stock&lt;=10</C>],
-                ['~contains', 'contains', <C key="e">?name~contains=pro</C>],
-                ['~startsWith', 'starts with', <C key="e">?sku~startsWith=5</C>],
-                ['~endsWith', 'ends with', <C key="e">?email~endsWith=.com</C>],
-              ]}
-            />
+            <p>Put an operator after the field name. Several filters must all match. For dates, sort by the field instead.</p>
+            <Table head={['Operator', 'Matches when the field', 'Example']} rows={OPERATORS.map(([operator, meaning, example]) => [operator, meaning, <C key="example">?{example}</C>])} />
             <Code label="Terminal" code={`curl "https://api.lemock.dev/products?price>=100&price<=500&sort=price"`} />
+            <p>Write strict <C>&gt;</C> and <C>&lt;</C> into the URL yourself. HTTP libraries that build the query from an object add an <C>=</C>, which turns <C>price&gt;</C> into <C>price&gt;=</C>.</p>
           </Section>
 
           <Section id="search" title="Search">
             <p><C>q</C> looks for text anywhere in a record and ignores capitals. Narrow it with <C>search_fields</C>.</p>
-            <Code label="Terminal" code={`curl "https://api.lemock.dev/users?q=smith&search_fields=last_name,email"`} />
+            <Code label="Terminal" code={`curl "https://api.lemock.dev/users?q=johnston&search_fields=last_name,email"`} />
           </Section>
 
           <Section id="middleware" title="Slow, broken and tenant data">
             <p><strong>Slow.</strong> <C>delay=2000</C> holds any reply for two seconds.</p>
             <p><strong>Broken.</strong> <C>flakyRate=0.3</C> turns about three in ten replies into a 503.</p>
-            <p><strong>Another country.</strong> <C>locale</C> accepts ar-SA, de-DE, en-GB, en-IN, es-ES, fr-FR, ja-JP, ko-KR, pt-BR and zh-CN.</p>
+            <p><strong>Another country.</strong> <C>locale</C> accepts {LOCALES.map(([tag, country]) => `${tag} (${country})`).join(', ')}.</p>
             <p><strong>Tenants.</strong> Send an <C>X-Tenant-ID</C> header and each tenant gets its own records, the same ones every time.</p>
             <p><strong>Tracing.</strong> Send an <C>X-Request-ID</C> header and it comes back on the reply. Leave it out and one is made for you.</p>
             <Code label="Terminal" code={`curl "https://api.lemock.dev/orders?delay=1500&flakyRate=0.3" \\
@@ -224,13 +185,7 @@ test('a failed request is reported', async () => {
   ],
   "pagination": { "page": 1, "limit": 1, "total": 100, "total_pages": 100 }
 }`} />
-            <Table
-              head={['Header', 'What it tells you']}
-              rows={[
-                ['X-Request-ID', 'The ID of this request'],
-                ['X-Cache', 'BYPASS when skip_cache, locale or X-Tenant-ID was used. Otherwise MISS or HIT'],
-              ]}
-            />
+            <Table head={['Header', 'Sent on', 'What it does']} rows={HEADERS} />
           </Section>
 
           <Section id="auth" title="API keys">
@@ -249,6 +204,32 @@ curl -X POST "https://api.lemock.dev/orders" \\
   -H "X-API-Key: mk_your_key" \\
   -H "Content-Type: application/json" \\
   -d '{"note": "extra napkins"}'`} />
+            <p>Leave <C>id</C> out of a POST, because the API chooses it. The fields you send are checked against the resource’s schema.</p>
+          </Section>
+
+          <Section id="templates" title="Your own templates">
+            <p>A template is your own JSON Schema with its own URL. <Link href="/dashboard/templates/new" className="link">Save one</Link>, then read it with a key. It takes the same parameters as everything on the menu.</p>
+            <Code label="Schema" code={`{
+  "type": "object",
+  "properties": {
+    "id": { "type": "integer", "x-generator": "random_int" },
+    "name": { "type": "string", "x-generator": "name" },
+    "stars": { "type": "integer", "x-generator": "random_int", "x-generator-params": { "min": 1, "max": 5 } },
+    "joined": { "type": "string", "x-generator": "past_date" }
+  }
+}`} />
+            <ul className="list-disc space-y-2 pl-6">{TEMPLATE_RULES.map((rule) => <li key={rule}>{rule}</li>)}</ul>
+            <h3 id="generators" className="scroll-mt-20 pt-4 text-2xl">Every x-generator</h3>
+            <dl className="space-y-3 text-base">
+              {Object.entries(GENERATORS).map(([group, names]) => (
+                <div key={group} className="border-b-2 border-ink/20 pb-3"><dt className="font-bold">{group}</dt><dd className="font-mono text-sm leading-7">{names.split(' ').join(', ')}</dd></div>
+              ))}
+            </dl>
+          </Section>
+
+          <Section id="errors" title="Errors">
+            <Table head={['Status', 'What it means']} rows={ERRORS} />
+            <p>Errors are JSON with an <C>error</C> message. A 404 for an unknown resource and a 405 are plain text.</p>
           </Section>
 
           <Section id="resources" title="All resources">
@@ -266,13 +247,7 @@ curl -X POST "https://api.lemock.dev/orders" \\
           </Section>
 
           <Section id="limits" title="Limits">
-            <ul className="list-disc space-y-2 pl-6">
-              <li>There are no rate limits and no quotas.</li>
-              <li>Any website can call the API from a browser.</li>
-              <li>Each list holds 100 records.</li>
-              <li>A free account can save 10 templates.</li>
-              <li>One request reads one resource. There are no joins, GraphQL or WebSockets.</li>
-            </ul>
+            <ul className="list-disc space-y-2 pl-6">{LIMITS.map((limit) => <li key={limit}>{limit}</li>)}</ul>
           </Section>
 
           <Section id="ai" title="Use with AI">

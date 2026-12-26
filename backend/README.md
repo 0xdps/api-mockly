@@ -54,9 +54,9 @@ pnpm --filter @lemock/backend exec wrangler deploy
 
 - **Go 1.23+**
 - **chi router** - Lightweight, idiomatic HTTP router
-- **gofakeit v7** - Realistic fake data generation (50+ generators)
+- **gofakeit v7** - Realistic fake data generation (200+ generators)
 - **Embedded schemas** - No external files needed
-- **Fly.io** - Production deployment
+- **Cloudflare Workers** - Production deployment
 
 ## Project Structure
 
@@ -98,19 +98,11 @@ go run cmd/server/main.go
 
 Server runs on **http://localhost:8080**
 
-### Using Makefile
+### Run tests
 
 ```bash
 cd backend
-
-# Run in development mode
-make dev
-
-# Build binary
-make build
-
-# Run tests
-make test
+go test ./...
 ```
 
 ### Build Binary
@@ -128,7 +120,7 @@ go build -o bin/server ./cmd/server
 curl http://localhost:8080/
 
 # Get users
-curl http://localhost:8080/users?count=5
+curl http://localhost:8080/users?limit=5
 
 # Get single user
 curl http://localhost:8080/users/123
@@ -137,7 +129,7 @@ curl http://localhost:8080/users/123
 curl http://localhost:8080/users/meta
 
 # Production API
-curl https://api.lemock.dev/users?count=5
+curl https://api.lemock.dev/users?limit=5
 ```
 
 ## Deployment
@@ -187,20 +179,22 @@ json.NewEncoder(w).Encode(data)
 - **Filtering:** Filter by exact match, range, contains, startsWith, endsWith
 - **Field Selection:** Return only specific fields to reduce payload size
 
-### Global Middleware (11+)
+### Global Middleware
 - **Delay Simulation:** ?delay=ms (max: 30,000ms)
 - **Chaos Engineering:** ?flakyRate=0.0-1.0 (random failures)
 - **Cache Control:** ?skip_cache=true (bypass cache)
 - **Field Filtering:** ?fields=id,name,email (select fields)
 - **Multi-tenancy:** X-Tenant-ID header
-- **RBAC:** X-Role header (admin, user, guest)
-- **Idempotency:** Idempotency-Key header (24h TTL)
+- **Idempotency:** Idempotency-Key header on writes (24h TTL, standalone server only)
 - **Request Tracing:** X-Request-ID header
 - **Pagination:** Automatic pagination middleware
 - **Sorting:** Automatic sorting middleware
 - **Search:** Automatic search middleware
 
-### Cache System
+### Cache System (standalone server only)
+
+The Worker has no cache. It generates the same records from the request each time.
+
 - Redis integration with in-memory fallback
 - 10,000 pre-cached items (100 per resource)
 - X-Cache response header (HIT/MISS/BYPASS)
@@ -208,14 +202,14 @@ json.NewEncoder(w).Encode(data)
 - Consistent data with fixed seed (42)
 
 ### Data Generation
-- 50+ realistic data generators via gofakeit v7
+- 200+ realistic data generators via gofakeit v7
 - Personal: name, email, username, password, avatar
 - Location: address, city, country, coordinates
 - Internet: URL, domain, IP, UUID, MAC address
 - Dates: past, future, date-time, timezone
 - Text: word, sentence, paragraph
-- Numbers: random_int, float, digit
-- And much more!
+- Numbers: random_int, float
+- [Every generator](https://www.lemock.dev/docs#generators)
 
 ### CORS Support
 - Enabled by default for all origins
@@ -230,57 +224,13 @@ All resources support these endpoints:
 - `GET /{resource}/{id}` - Get single item by ID
 - `GET /{resource}/meta` - Get schema metadata
 
-### Query Parameters
-
-**Pagination:**
-- `?page=1&limit=20` - Page and items per page
-- `?offset=40` - Manual offset
-
-**Sorting:**
-- `?sort=price&order=asc` - Sort by field
-- `?sort=created_at&order=desc` - Descending order
-
-**Search:**
-- `?q=laptop` - Search all fields
-- `?search=laptop&search_fields=name,description` - Search specific fields
-
-**Filtering:**
-- `?category=Electronics` - Exact match
-- `?price<1000` - Less than
-- `?name~contains=laptop` - Contains substring
-
-**Field Selection:**
-- `?fields=id,name,price` - Return only specific fields
-
-**Middleware:**
-- `?delay=2000` - Add 2s delay
-- `?flakyRate=0.5` - 50% failure rate
-- `?skip_cache=true` - Bypass cache
-
-**Headers:**
-- `X-Request-ID` - Request tracing
-- `X-Tenant-ID` - Multi-tenancy
-- `X-Role` - RBAC testing
-- `Idempotency-Key` - Idempotent operations
-
-### Available Resources (100+)
-
-📚 **Full API Reference:** [API_DOCUMENTATION.md](./API_DOCUMENTATION.md)
-
-14 categories with 100+ resources:
-- 🛒 Commerce (14): products, orders, payments, carts, etc.
-- 💼 Business (12): companies, jobs, meetings, invoices, etc.
-- ✈️ Travel (10): hotels, flights, restaurants, etc.
-- 👥 People (10): users, contacts, employees, etc.
-- 🎬 Media (10): movies, books, albums, videos, etc.
-- 💬 Social (9): comments, reviews, messages, etc.
-- And 8 more categories...
+Parameters, filters, headers, errors, template schemas and every resource are in the [API reference](https://www.lemock.dev/docs). Its source is [`frontend/lib/reference.ts`](../frontend/lib/reference.ts).
 
 ## Adding New Resources
 
-1. Create JSON schema in `internal/schema/embedded/`
-2. Restart server - routes auto-generated!
-3. No code changes required
+1. Create a JSON schema in `shared/schemas/{group}/`
+2. Run `pnpm --filter @lemock/shared generate-types`, which copies it into `internal/schema/embedded/`
+3. Restart the server - routes are generated from the schema
 
 **Example schema:**
 ```json
