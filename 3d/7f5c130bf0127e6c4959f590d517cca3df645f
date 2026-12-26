@@ -1,0 +1,26 @@
+frontend/components/AuthProvider.tsx
+  s_fd22a96a4b1f9b::t_7b3f7d96fd6bae 5,69
+  s_fd22a96a4b1f9b::t_fc1176557b1a5d 63
+DEPLOYMENT.md
+  s_fd22a96a4b1f9b::t_ae41ce6f68ccd6 60-61
+  s_fd22a96a4b1f9b::t_5a0427b34e07fb 57-59,62
+frontend/lib/nube.ts
+  s_fd22a96a4b1f9b::t_7b3f7d96fd6bae 35-45
+  s_fd22a96a4b1f9b::t_ae41ce6f68ccd6 80-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3d7f5c130bf0127e6c4959f590d517cca3df645f",
+  "prompts": {},
+  "sessions": {
+    "s_fd22a96a4b1f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd7b6852-8e67-4a5a-a974-d302cc2caf8b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
