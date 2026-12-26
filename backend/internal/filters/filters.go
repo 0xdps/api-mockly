@@ -29,7 +29,7 @@ type Filter struct {
 }
 
 // ParseFilters extracts and parses filter conditions from query parameters
-// Format: ?name=John&age>30&email~contains@gmail
+// Format: ?name=John&age>30&email~contains=@gmail
 // Operators: = (default), !=, >, <, >=, <=, ~contains, ~startsWith, ~endsWith
 func ParseFilters(queryParams map[string][]string) []Filter {
 	filters := []Filter{}
@@ -53,7 +53,6 @@ func ParseFilters(queryParams map[string][]string) []Filter {
 		value := values[0]
 
 		// Parse operator from key
-		// Format: fieldName, fieldName>, fieldName<, fieldName>=, fieldName<=, fieldName!=, fieldName~op
 		field := key
 		operator := OpEqual
 
@@ -72,21 +71,27 @@ func ParseFilters(queryParams map[string][]string) []Filter {
 					operator = OpEndsWith
 				}
 			}
-		} else if strings.HasSuffix(key, "!=") {
-			field = strings.TrimSuffix(key, "!=")
-			operator = OpNotEqual
-		} else if strings.HasSuffix(key, ">=") {
-			field = strings.TrimSuffix(key, ">=")
-			operator = OpGreaterEqual
-		} else if strings.HasSuffix(key, "<=") {
-			field = strings.TrimSuffix(key, "<=")
-			operator = OpLessEqual
-		} else if strings.HasSuffix(key, ">") {
-			field = strings.TrimSuffix(key, ">")
-			operator = OpGreater
-		} else if strings.HasSuffix(key, "<") {
-			field = strings.TrimSuffix(key, "<")
-			operator = OpLess
+		} else if at := strings.IndexAny(key, "!<>"); at > 0 {
+			// A query string splits at its first "=", so price>=5 arrives as the key
+			// "price>" with the value "5", and price>5 as the key "price>5" with none.
+			field = key[:at]
+			rest := key[at+1:]
+			strict := rest != "" && rest != "="
+			if strict {
+				value = rest
+			}
+			switch {
+			case key[at] == '!':
+				operator = OpNotEqual
+			case key[at] == '>' && strict:
+				operator = OpGreater
+			case key[at] == '>':
+				operator = OpGreaterEqual
+			case strict:
+				operator = OpLess
+			default:
+				operator = OpLessEqual
+			}
 		}
 
 		filters = append(filters, Filter{

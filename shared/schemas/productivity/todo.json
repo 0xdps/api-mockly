@@ -11,7 +11,7 @@
     "routes": {
       "path": "/todos",
       "methods": ["GET", "POST"],
-      "aliases": ["/tasks", "/todo-items"]
+      "aliases": ["/todo-items"]
     }
   },
   "properties": {

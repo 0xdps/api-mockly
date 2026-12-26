@@ -111,6 +111,9 @@ func (h *DynamicHandler) GetSingle(resourceName string) http.HandlerFunc {
 			})
 			return
 		}
+		if fields, ok := middleware.GetFields(r.Context()); ok {
+			item = middleware.FilterFields(item, fields)
+		}
 		respondJSON(w, http.StatusOK, item)
 	}
 }

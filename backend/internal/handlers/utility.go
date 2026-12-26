@@ -219,11 +219,12 @@ func (h *UtilityHandlers) Status(w http.ResponseWriter, r *http.Request) {
 	// Get status code from URL parameter
 	codeStr := chi.URLParam(r, "code")
 	code, err := strconv.Atoi(codeStr)
-	if err != nil || code < 100 || code >= 600 {
+	// 1xx codes are interim replies, not final ones, and crash the Worker.
+	if err != nil || code < 200 || code >= 600 {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]string{
-			"error": "Invalid status code, must be between 100-599",
+			"error": "Invalid status code, must be between 200-599",
 		})
 		return
 	}
@@ -256,12 +257,6 @@ func (h *UtilityHandlers) Status(w http.ResponseWriter, r *http.Request) {
 		details = map[string]interface{}{
 			"category": "5xx Server Error",
 			"note":     "The server encountered an error processing the request",
-		}
-	default:
-		message = "Informational"
-		details = map[string]interface{}{
-			"category": "1xx Informational",
-			"note":     "Request received, continuing process",
 		}
 	}
 

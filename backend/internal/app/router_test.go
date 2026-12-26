@@ -198,3 +198,25 @@ func TestPutEchoesTheRecordItUpdates(t *testing.T) {
 		t.Errorf("PUT returned %d %v, want %v", w.Code, got, want)
 	}
 }
+
+func TestFieldsApplyToOneRecordAndToLists(t *testing.T) {
+	router, _ := newTestRouter(t, off)
+	list, _ := get[page](t, router, "/products?limit=1&offset=41&fields=id,name")
+	for _, path := range []string{"/products/42", "/commerce/products/42"} {
+		one, _ := get[map[string]any](t, router, path+"?fields=id,name")
+		if len(one) != 2 || !reflect.DeepEqual(one, list.Data[0]) {
+			t.Errorf("%s returned %v, want %v", path, one, list.Data[0])
+		}
+	}
+}
+
+// An alias must not take over the address of a real resource, as /tasks once did.
+func TestEveryResourceServesItsOwnSchema(t *testing.T) {
+	router, registry := newTestRouter(t, off)
+	for _, name := range registry.GetAllResourceNames() {
+		meta, _ := get[struct{ Name string }](t, router, "/"+name+"/meta")
+		if meta.Name != name {
+			t.Errorf("/%s serves %q", name, meta.Name)
+		}
+	}
+}
