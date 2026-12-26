@@ -5,6 +5,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"strings"
 
 	"github.com/0xdps/api-mock/go/internal/app"
 	"github.com/0xdps/api-mock/go/internal/auth"
@@ -28,7 +29,12 @@ func main() {
 	}
 
 	generatedData := cache.NewCache(registry, cache.Config{Mode: cache.CacheModeOff}, nil)
-	router := app.NewRouter(registry, generatedData, app.RouterOptions{Platform: "cloudflare-workers"})
+	keys := d1.APIKeys{}
+	keyAuth := auth.APIKeyMiddleware(keys, nil)
+	router := app.NewRouter(registry, generatedData, app.RouterOptions{
+		Platform:        "cloudflare-workers",
+		WriteMiddleware: []func(http.Handler) http.Handler{keyAuth, auth.RequirePersonalKey},
+	})
 
 	accounts := handlers.NewAccountHandlers(d1.Accounts{})
 	transport := workerfetch.NewClient(workerfetch.WithBinding(cloudflare.GetBinding("NUBE_HTTP")))
@@ -38,11 +44,22 @@ func main() {
 	)
 	builtins := handlers.NewBuiltinTemplates(registry)
 	templates := d1.Templates{}
-	keys := d1.APIKeys{}
 	management := handlers.NewUserHandlers(templates, keys, registry, builtins)
 	access := handlers.NewTemplateAccessHandler(templates, builtins.BySlug, nil, registry)
 	app.RegisterPlatformRoutes(router, accounts, management, access,
-		auth.SessionMiddleware(nube, nil), auth.APIKeyMiddleware(keys, nil))
+		auth.SessionMiddleware(nube, nil), keyAuth)
 
-	workers.Serve(router)
+	workers.Serve(rejoinHeaders(router))
+}
+
+// rejoinHeaders undoes the adapter's splitting of every request header at its
+// commas. Header.Get would otherwise see only the first part, which breaks CORS
+// preflights that ask for more than one header.
+func rejoinHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for name, parts := range r.Header {
+			r.Header[name] = []string{strings.Join(parts, ",")}
+		}
+		next.ServeHTTP(w, r)
+	})
 }

@@ -46,10 +46,10 @@ LeMock is a free, schema-driven mock API service that provides realistic test da
 
 ### Key Features
 
-✅ **No Authentication Required** - Start using immediately  
+✅ **No Authentication to Read** - Start using immediately  
 ✅ **100+ Resources** - Products, users, orders, articles, and more  
 ✅ **Realistic Data** - 50+ data generators (gofakeit)  
-✅ **Full REST Support** - GET, POST, PUT, PATCH, DELETE  
+✅ **Full REST Support** - GET, POST, PUT, DELETE (writes need a free API key)  
 ✅ **Advanced Querying** - Pagination, sorting, search, filtering  
 ✅ **CORS Enabled** - Works in browsers  
 ✅ **Free Forever** - No rate limits  
@@ -86,7 +86,9 @@ curl "https://api.lemock.dev/products?sort=price&order=asc&limit=10"
 
 ## Authentication
 
-**No authentication required!** All endpoints are publicly accessible. This makes LeMock perfect for frontend development, testing, and learning.
+Reading built-in resources needs no authentication.
+
+`POST`, `PUT` and `DELETE` on built-in resources need a personal API key (`mk_...`), sent as `X-API-Key` or `Authorization: Bearer`. Sign in and create one at https://www.lemock.dev/dashboard/api-keys. Shared access keys (`mak_...`) get a `403`. Writes return a realistic response but nothing is stored.
 
 ---
 
@@ -503,7 +505,7 @@ curl -H "X-Role: admin" https://api.lemock.dev/products
 - Response cached for 24 hours
 
 ```bash
-curl -X POST -H "Idempotency-Key: unique-key-123" \
+curl -X POST -H "X-API-Key: mk_your_key" -H "Idempotency-Key: unique-key-123" \
   https://api.lemock.dev/products \
   -d '{"name": "New Product"}'
 ```
@@ -612,6 +614,7 @@ Ensure POST/PUT/PATCH requests are idempotent.
 ```bash
 # First request - executes
 curl -X POST \
+  -H "X-API-Key: mk_your_key" \
   -H "Idempotency-Key: order-12345" \
   -H "Content-Type: application/json" \
   -d '{"product": "laptop", "quantity": 1}' \
@@ -619,6 +622,7 @@ curl -X POST \
 
 # Second request - returns cached response
 curl -X POST \
+  -H "X-API-Key: mk_your_key" \
   -H "Idempotency-Key: order-12345" \
   -H "Content-Type: application/json" \
   -d '{"product": "laptop", "quantity": 1}' \
@@ -817,6 +821,7 @@ fetch('https://api.lemock.dev/orders', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
+    'X-API-Key': 'mk_your_key',
     'Idempotency-Key': 'order-12345'
   },
   body: JSON.stringify({
@@ -889,6 +894,7 @@ curl -H "X-Tenant-ID: tenant-123" \
 
 # POST with idempotency
 curl -X POST \
+  -H "X-API-Key: mk_your_key" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: unique-key-123" \
   -d '{"name": "New Product", "price": 99.99}' \
@@ -980,6 +986,7 @@ limit=10"
 
 # Chaos Testing + Idempotency
 curl -X POST \
+  -H "X-API-Key: mk_your_key" \
   -H "Idempotency-Key: order-123" \
   -H "Content-Type: application/json" \
   -d '{"product": "laptop"}' \

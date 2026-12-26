@@ -8,8 +8,9 @@ Modern, schema-driven mock API service built with Go and chi router.
 
 The backend Worker runs the Go router as WebAssembly. The JavaScript entry
 point supplies the D1 binding and the outbound HTTP transport. Schemas come
-from `shared/schemas` at build time. Built-in resources are read-only and
-generated on demand.
+from `shared/schemas` at build time. Built-in resources are generated on
+demand. `POST`, `PUT` and `DELETE` on them need a personal `mk_` API key and
+return a realistic response without storing anything.
 
 Use Go 1.26.4, Node 24, and pnpm 9. From the repository root:
 

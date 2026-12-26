@@ -204,13 +204,20 @@ func main() {
 		log.Printf("📦 Cache mode is 'off', skipping warmup")
 	}
 
+	// Without MesaHub there are no accounts, so local mock writes stay open.
+	var writeMiddleware []func(http.Handler) http.Handler
+	if apiKeyMiddleware != nil {
+		writeMiddleware = append(writeMiddleware, apiKeyMiddleware, auth.RequirePersonalKey)
+	}
+	// Runs after the key check so a replayed response never skips it.
+	writeMiddleware = append(writeMiddleware, middleware.IdempotencyMiddleware(middleware.NewSimpleIdempotencyCache()))
+
 	r := app.NewRouter(registry, apiCache, app.RouterOptions{
 		Platform:        platform,
-		AllowMockWrites: true,
+		WriteMiddleware: writeMiddleware,
 		Middleware: []func(http.Handler) http.Handler{
 			chimiddleware.Logger,
 			middleware.NewBackendAnalyticsMiddleware(dataflareBackendEnabled, dataflareProject, dataflareCollectURL, dataflareHostname),
-			middleware.IdempotencyMiddleware(middleware.NewSimpleIdempotencyCache()),
 		},
 	})
 

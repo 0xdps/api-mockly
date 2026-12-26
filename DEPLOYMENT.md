@@ -54,6 +54,12 @@ assets. Set the public URLs and NubeAuth settings before building.
 | `NEXT_PUBLIC_NUBE_GATEWAY_URL` | `https://api.nubeauth.com` |
 | `NEXT_PUBLIC_NUBE_APP_ID` | The LeMock app ID in NubeAuth |
 
+In the NubeAuth dashboard, the LeMock app needs `https://www.lemock.dev/auth/callback`
+as a redirect URI and `https://www.lemock.dev` under Settings > Authentication >
+CORS Origins. Without the CORS origin, the browser blocks the end of sign-in.
+NubeAuth refuses `localhost` origins even when they are listed, so test sign-in
+on the live site.
+
 ```bash
 pnpm run deploy:frontend
 ```

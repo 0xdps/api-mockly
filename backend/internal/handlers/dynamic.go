@@ -474,7 +474,7 @@ func (h *DynamicHandler) GetGroupResourceSingle() http.HandlerFunc {
 func (h *DynamicHandler) PostCollection(resourceName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var newItem map[string]interface{}
-		if err := json.NewDecoder(r.Body).Decode(&newItem); err != nil {
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxWriteBody)).Decode(&newItem); err != nil || newItem == nil {
 			respondJSON(w, http.StatusBadRequest, map[string]string{
 				"error": "Invalid request body",
 			})
@@ -521,12 +521,13 @@ func (h *DynamicHandler) PutSingle(resourceName string) http.HandlerFunc {
 		id := chi.URLParam(r, "id")
 
 		var updates map[string]interface{}
-		if err := json.NewDecoder(r.Body).Decode(&updates); err != nil {
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxWriteBody)).Decode(&updates); err != nil {
 			respondJSON(w, http.StatusBadRequest, map[string]string{
 				"error": "Invalid request body",
 			})
 			return
 		}
+		delete(updates, "id") // the ID in the path wins
 
 		// Check if updates is nil or empty (e.g., body was "null" or {})
 		if len(updates) == 0 {
@@ -536,8 +537,7 @@ func (h *DynamicHandler) PutSingle(resourceName string) http.HandlerFunc {
 			return
 		}
 
-		// Get existing item to merge with updates for validation
-		existingItem, found := h.cache.GetByID(resourceName, id)
+		item, found := h.cache.GetByID(resourceName, id)
 		if !found {
 			respondJSON(w, http.StatusNotFound, map[string]string{
 				"error": "Item not found",
@@ -545,19 +545,11 @@ func (h *DynamicHandler) PutSingle(resourceName string) http.HandlerFunc {
 			return
 		}
 
-		// Merge updates with existing item for full validation
-		mergedItem := make(map[string]interface{})
-		for k, v := range existingItem {
-			mergedItem[k] = v
-		}
-		for k, v := range updates {
-			mergedItem[k] = v
-		}
-
-		// Validate merged item against schema
+		// Validate only the caller's fields: generated items don't always satisfy
+		// their own schema, and the existing item supplies the required fields.
 		schema, ok := h.registry.GetSchema(resourceName)
 		if ok && schema != nil {
-			if err := schema.ValidateItem(mergedItem); err != nil {
+			if err := schema.ValidateItem(updates, schema.Required...); err != nil {
 				respondJSON(w, http.StatusBadRequest, map[string]string{
 					"error": fmt.Sprintf("Validation failed: %s", err.Error()),
 				})
@@ -573,15 +565,9 @@ func (h *DynamicHandler) PutSingle(resourceName string) http.HandlerFunc {
 			return
 		}
 
-		// Get updated item
-		item, found := h.cache.GetByID(resourceName, id)
-		if !found {
-			respondJSON(w, http.StatusNotFound, map[string]string{
-				"error": "Item not found after update",
-			})
-			return
+		for k, v := range updates {
+			item[k] = v
 		}
-
 		respondJSON(w, http.StatusOK, item)
 	}
 }
@@ -606,11 +592,14 @@ func (h *DynamicHandler) DeleteSingle(resourceName string) http.HandlerFunc {
 			return
 		}
 
-		respondJSON(w, http.StatusNoContent, nil)
+		w.WriteHeader(http.StatusNoContent)
 	}
 }
 
-const maxGeneratedRecords = 1000
+const (
+	maxGeneratedRecords = 1000
+	maxWriteBody        = 256 << 10
+)
 
 // getCountParam extracts and validates count parameter
 func getCountParam(r *http.Request, defaultCount int) int {

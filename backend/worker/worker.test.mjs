@@ -63,9 +63,11 @@ test("Go Worker serves mocks and enforces D1 account, template, and key rules", 
       headers: {
         Origin: "https://www.lemock.dev",
         "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "authorization,content-type",
       },
     });
     assert.equal(preflight.status, 200);
+    assert.equal(preflight.headers.get("Access-Control-Allow-Headers"), "Authorization, Content-Type");
     assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "*");
     await preflight.text();
 
@@ -73,10 +75,17 @@ test("Go Worker serves mocks and enforces D1 account, template, and key rules", 
     assert.equal(delay.status, 200);
     assert.equal((await delay.json()).delay_ms, 5);
 
-    const mutation = await worker.fetch("/users", { method: "POST" });
-    assert.equal(mutation.status, 405);
-    assert.equal(mutation.headers.get("Allow"), "GET");
-    assert.match(await mutation.text(), /Method Not Allowed/);
+    for (const [method, path] of [["POST", "/orders"], ["PUT", "/orders/1"], ["DELETE", "/orders/1"]]) {
+      for (const authHeaders of [{}, { "X-API-Key": "mk_invalid" }]) {
+        const denied = await worker.fetch(path, { method, headers: authHeaders });
+        assert.equal(denied.status, 401, `${method} ${path}`);
+        await denied.text();
+      }
+    }
+    const unsupported = await worker.fetch("/orders", { method: "PATCH" });
+    assert.equal(unsupported.status, 405);
+    assert.match(unsupported.headers.get("Allow"), /POST/);
+    assert.match(await unsupported.text(), /Method Not Allowed/);
 
     const noSession = await worker.fetch("/me");
     assert.equal(noSession.status, 401);
@@ -179,6 +188,15 @@ test("Go Worker serves mocks and enforces D1 account, template, and key rules", 
       const metadata = await json(`${mockPath}/meta`, 200, { headers: personal });
       assert.equal(metadata.template.id, saved.id);
 
+      const created = await json("/orders", 201, write("POST", personal, { note: "new" }));
+      assert.equal(created.note, "new");
+      assert.ok(created.id);
+      const replaced = await json("/orders/42", 200, write("PUT", personal, { note: "changed" }));
+      assert.deepEqual([replaced.id, replaced.note], [42, "changed"]);
+      const removed = await worker.fetch("/orders/42", { method: "DELETE", headers: personal });
+      assert.equal(removed.status, 204);
+      assert.equal(await removed.text(), "");
+
       await json("/me/access-key", 404, { headers: other });
       const rotate = () => json("/me/access-key/regenerate", 201, { method: "POST", headers: other });
       const [accessA, accessB] = await Promise.all([rotate(), rotate()]);
@@ -192,12 +210,14 @@ test("Go Worker serves mocks and enforces D1 account, template, and key rules", 
       await json(path, 200, write("PUT", headers, { visibility: "public" }));
       assert.equal((await json(publicPath, 200)).template.id, saved.id);
       await json(mockPath, 200, { headers: access });
+      await json("/orders", 403, write("POST", access, { note: "shared key" }));
       await json(mockPath, 401, { headers: { "X-API-Key": revoked.raw_key } });
 
       const revokePath = `/me/api-keys/${issue.key.id}`;
       await json(revokePath, 404, { method: "DELETE", headers: other });
       await json(revokePath, 200, { method: "DELETE", headers });
       await json(mockPath, 401, { headers: personal });
+      await json("/orders", 401, write("POST", personal, { note: "revoked" }));
       await json(path, 200, { method: "DELETE", headers });
       await json(publicPath, 404);
     });

@@ -3,6 +3,7 @@ package cache
 import (
 	"fmt"
 	"log"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -247,9 +248,17 @@ func (c *Cache) Get(resourceName string, count int) ([]map[string]interface{}, b
 
 // GetByID retrieves a single item by ID from cache
 func (c *Cache) GetByID(resourceName string, id interface{}) (map[string]interface{}, bool) {
-	// If cache is off, we can't get by ID without cache
+	// Nothing is stored when cache is off, so every ID resolves to a generated item
 	if c.mode == CacheModeOff {
-		return nil, false
+		data, err := c.registry.GenerateData(resourceName, 1)
+		if err != nil || len(data) == 0 {
+			return nil, false
+		}
+		data[0]["id"] = id
+		if n, err := strconv.Atoi(fmt.Sprint(id)); err == nil {
+			data[0]["id"] = n
+		}
+		return data[0], true
 	}
 	
 	// Try local cache first if mode includes local
@@ -407,6 +416,10 @@ func (c *Cache) GetStats() map[string]interface{} {
 
 // AddItem adds a new item to a resource (CRUD: CREATE)
 func (c *Cache) AddItem(resourceName string, item map[string]interface{}) error {
+	if c.mode == CacheModeOff {
+		return nil
+	}
+
 	// Check max limit constraint
 	currentCount := 0
 	
@@ -479,6 +492,10 @@ func (c *Cache) UpdateItemByID(resourceName string, id interface{}, updates map[
 
 // DeleteItemByID deletes an item by ID (CRUD: DELETE)
 func (c *Cache) DeleteItemByID(resourceName string, id interface{}) error {
+	if c.mode == CacheModeOff {
+		return nil
+	}
+
 	// Check minimum constraint - can't delete if only 1 item
 	currentCount := 0
 	
