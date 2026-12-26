@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useAuthContext } from '@/components/AuthProvider'
-import { listAPIKeys, createAPIKey, revokeAPIKey, getAccessKeyInfo, regenerateAccessKey } from '@/lib/lemock-api'
+import { listAPIKeys, createAPIKey, revokeAPIKey, regenerateAccessKey } from '@/lib/lemock-api'
 import type { LeMockAPIKey } from '@/types/lemock'
 import { Copy, Trash2, RefreshCw, Plus, Key, Globe, ShieldCheck, Check } from 'lucide-react'
 
@@ -29,7 +29,9 @@ function CopyButton({ text }: { text: string }) {
 export default function APIKeysPage() {
   const { token } = useAuthContext()
   const [keys, setKeys] = useState<LeMockAPIKey[]>([])
-  const [accessKey, setAccessKey] = useState<LeMockAPIKey | null>(null)
+  // null means no key exists; undefined means unknown. Creating a key revokes the
+  // current one, so only offer it when we know there is none.
+  const [accessKey, setAccessKey] = useState<LeMockAPIKey | null | undefined>()
   const [loading, setLoading] = useState(true)
   const [newKeyName, setNewKeyName] = useState('')
   const [creating, setCreating] = useState(false)
@@ -41,15 +43,15 @@ export default function APIKeysPage() {
 
   async function load() {
     if (!token) return
-    const [keysRes] = await Promise.all([
-      listAPIKeys(token),
-      getAccessKeyInfo(token).then(k => setAccessKey(k)).catch(() => {}),
-    ])
-    setKeys(keysRes.keys.filter(k => k.type === 'personal' && k.status === 'active'))
+    const active = (await listAPIKeys(token)).keys.filter(k => k.status === 'active')
+    setKeys(active.filter(k => k.type === 'personal'))
+    setAccessKey(active.find(k => k.type === 'access') ?? null)
   }
 
   useEffect(() => {
-    load().finally(() => setLoading(false))
+    load()
+      .catch(e => setError(e?.message || 'Failed to load keys'))
+      .finally(() => setLoading(false))
   }, [token])
 
   async function handleCreate(e: React.FormEvent) {
@@ -160,8 +162,18 @@ export default function APIKeysPage() {
               </button>
             </div>
           </div>
+        ) : accessKey === null ? (
+          <div className="flex items-center gap-3 text-slate-500 text-sm p-4 rounded-xl bg-slate-900/30 border border-slate-800">
+            <span className="flex-1">No access key yet.</span>
+            <button
+              onClick={handleRegenerateAccess}
+              className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg transition-colors shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" /> Create access key
+            </button>
+          </div>
         ) : (
-          <div className="text-slate-500 text-sm p-4 rounded-xl bg-slate-900/30 border border-slate-800">No access key found.</div>
+          <div className="text-slate-500 text-sm p-4 rounded-xl bg-slate-900/30 border border-slate-800">Could not load your access key. Reload the page to try again.</div>
         )}
       </section>
 
