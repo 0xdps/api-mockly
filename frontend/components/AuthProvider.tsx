@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react'
 import { NubeAuthProvider } from '@nube-auth/react'
-import { getStoredToken, clearStoredToken, buildAuthedClient } from '@/lib/nube'
+import { getStoredToken, clearStoredToken, endSession } from '@/lib/nube'
 import { syncUser } from '@/lib/lemock-api'
 import type { LeMockUser } from '@/types/lemock'
 
@@ -60,13 +60,13 @@ function InnerAuthProvider({ children }: AuthProviderProps) {
   }, [loadUser])
 
   const logout = useCallback(() => {
+    const tok = getStoredToken()
     clearStoredToken()
     setToken(null)
     setUser(null)
     // Also sign out from nube-auth if possible
-    const tok = getStoredToken()
     if (tok) {
-      buildAuthedClient(tok).auth.logout().catch(() => {})
+      endSession(tok).catch(() => {})
     }
   }, [])
 
