@@ -342,19 +342,21 @@ func TestUtility_Status(t *testing.T) {
 		})
 	}
 
-	t.Run("invalid status code", func(t *testing.T) {
-		req := httptest.NewRequest("GET", "/test/status/999", nil)
-		rctx := chi.NewRouteContext()
-		rctx.URLParams.Add("code", "999")
-		req = req.WithContext(context.WithValue(req.Context(), chi.RouteCtxKey, rctx))
-		w := httptest.NewRecorder()
+	for _, code := range []string{"100", "199", "600", "999", "abc"} {
+		t.Run("invalid status code "+code, func(t *testing.T) {
+			req := httptest.NewRequest("GET", "/test/status/"+code, nil)
+			rctx := chi.NewRouteContext()
+			rctx.URLParams.Add("code", code)
+			req = req.WithContext(context.WithValue(req.Context(), chi.RouteCtxKey, rctx))
+			w := httptest.NewRecorder()
 
-		handler.Status(w, req)
+			handler.Status(w, req)
 
-		if w.Code != http.StatusBadRequest {
-			t.Errorf("Expected 400 for invalid code, got %d", w.Code)
-		}
-	})
+			if w.Code != http.StatusBadRequest {
+				t.Errorf("Expected 400 for invalid code, got %d", w.Code)
+			}
+		})
+	}
 }
 
 func TestUtility_ErrorValidation(t *testing.T) {

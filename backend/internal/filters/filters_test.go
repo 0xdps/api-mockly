@@ -2,6 +2,7 @@ package filters
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -51,28 +52,40 @@ func TestParseFilters_NotEqual(t *testing.T) {
 	}
 }
 
-func TestParseFilters_NumericOperators(t *testing.T) {
-	queryParams := map[string][]string{
-		"age>":    {"18"},
-		"price<":  {"100"},
-		"year>=":  {"2020"},
-		"score<=": {"50"},
+// Goes through url.ParseQuery like a real request: the earlier tests passed keys
+// that no URL produces, so >, < and != were broken without a failure.
+func TestFiltersFromRealURLs(t *testing.T) {
+	items := []map[string]interface{}{
+		{"id": 1, "price": 10.0, "status": "active"},
+		{"id": 2, "price": 20.0, "status": "inactive"},
+		{"id": 3, "price": 30.0, "status": "active"},
 	}
-
-	filters := ParseFilters(queryParams)
-
-	if len(filters) != 4 {
-		t.Fatalf("Expected 4 filters, got %d", len(filters))
-	}
-
-	ageFilter := findFilter(filters, "age")
-	if ageFilter == nil || ageFilter.Operator != OpGreater {
-		t.Error("Expected age filter with '>' operator")
-	}
-
-	priceFilter := findFilter(filters, "price")
-	if priceFilter == nil || priceFilter.Operator != OpLess {
-		t.Error("Expected price filter with '<' operator")
+	for query, want := range map[string]string{
+		"price>20":              "3",
+		"price>=20":             "2 3",
+		"price<20":              "1",
+		"price<=20":             "1 2",
+		"price%3E20":            "3",
+		"price%3E%3D=20":        "2 3", // what an HTTP library sends for {"price>=": 20}
+		"status!=active":        "2",
+		"status=active":         "1 3",
+		"price>10&price<30":     "2",
+		"price>=10&price<=20":   "1 2",
+		"status~startsWith=IN":  "2",
+		"status~contains=activ": "1 2 3",
+		"nope>1":                "",
+	} {
+		values, err := url.ParseQuery(query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, item := range ApplyFilters(items, ParseFilters(values)) {
+			got = append(got, fmt.Sprint(item["id"]))
+		}
+		if strings.Join(got, " ") != want {
+			t.Errorf("?%s matched %q, want %q", query, strings.Join(got, " "), want)
+		}
 	}
 }
 

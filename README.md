@@ -17,11 +17,10 @@
 ### API Features
 
 - 🚀 **Schema-Driven** — Add new endpoints by creating a JSON schema. Zero code changes needed.
-- 🎯 **100+ Resources** — From users to weather, stocks to movies
+- 🎯 **100 Resources** — From users to weather, stocks to movies
 - 📂 **14 Categories** — People, Commerce, Business, Content, Social, Media, Travel, Location, Finance, Food, Education, Sports, Productivity, Reference
-- 💡 **Realistic Data** — Powered by gofakeit with 50+ generators
-- ⚡ **Fast** — Redis + in-memory cache (<1ms responses)
-- 🔄 **Consistent** — Fixed seed ensures reproducible results across restarts
+- 💡 **Realistic Data** — Powered by gofakeit with 200+ [generators](https://www.lemock.dev/docs#generators)
+- 🔄 **Repeatable** — The same request always returns the same records, so tests can check exact values
 - 🆓 **Free Forever** — No rate limits, no account required to read built-in resources (writes need a free API key)
 
 ### Query Features
@@ -37,10 +36,8 @@
 
 - ⏱️ **Delay** — `?delay=2000` simulates slow responses (max 30s)
 - 🎲 **Chaos** — `?flakyRate=0.3` randomly returns 503s
-- 🚫 **Cache bypass** — `?skip_cache=true`
-- 🏢 **Multi-tenancy** — `X-Tenant-ID` header
-- 🔐 **RBAC** — `X-Role` header
-- 🔄 **Idempotency** — `Idempotency-Key` header
+- 🚫 **Random data** — `?skip_cache=true` returns different records each time
+- 🏢 **Multi-tenancy** — `X-Tenant-ID` header gives each tenant its own records
 - 🔍 **Tracing** — `X-Request-ID` header
 
 ### Frontend
@@ -207,7 +204,7 @@ See the full generator list in [`backend/internal/schema/loader.go`](./backend/i
 | [lemock.dev/docs](https://www.lemock.dev/docs) | Human-readable full API reference |
 | [lemock.dev/llms.txt](https://www.lemock.dev/llms.txt) | Concise AI/LLM-readable reference |
 | [lemock.dev/llms-full.txt](https://www.lemock.dev/llms-full.txt) | Full API reference for AI code generation |
-| [backend/API_DOCUMENTATION.md](./backend/API_DOCUMENTATION.md) | Raw backend API reference |
+| [frontend/lib/reference.ts](./frontend/lib/reference.ts) | Source of both llms files and the tables on `/docs` |
 | [DEPLOYMENT.md](./DEPLOYMENT.md) | Detailed deployment guide |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Contribution guidelines |
 | [CHANGELOG.md](./CHANGELOG.md) | Version history |
