@@ -1,0 +1,51 @@
+backend/internal/cache/cache_test.go
+  s_d5fb0c96b5a5ae::t_4dba3022b1b106 5
+  s_d5fb0c96b5a5ae::t_a1aa5545bbc2e2 194,197-198,200-201,967-968,1015-1016
+backend/internal/app/router.go
+  s_d5fb0c96b5a5ae::t_b281d392044309 126-127
+backend/internal/schema/loader_test.go
+  s_d5fb0c96b5a5ae::t_9b084cef3002e5 17
+  s_d5fb0c96b5a5ae::t_a1aa5545bbc2e2 5,28-45
+  s_d5fb0c96b5a5ae::t_dc5005bccebefb 46
+backend/API_DOCUMENTATION.md
+  s_d5fb0c96b5a5ae::t_8efb6e81fc0ed3 519-521,583-591,594,597,604,607
+backend/internal/app/router_test.go
+  s_fd22a96a4b1f9b::t_6929a18a3b0810 9,186-198
+  s_d5fb0c96b5a5ae::t_a1aa5545bbc2e2 1-8,10-185,199-200
+backend/internal/handlers/template_access.go
+  s_d5fb0c96b5a5ae::t_b281d392044309 178,180,184
+backend/internal/cache/cache_redis_test.go
+  s_d5fb0c96b5a5ae::t_a1aa5545bbc2e2 536-537
+backend/internal/handlers/dynamic.go
+  s_fd22a96a4b1f9b::t_6929a18a3b0810 332-337
+  s_d5fb0c96b5a5ae::t_b281d392044309 7,55-60,107-112,114-116,118-126,128-152,154,230-235,239-240,244-251,254,260,397-399,422-423,430
+backend/internal/cache/cache.go
+  s_d5fb0c96b5a5ae::t_9b084cef3002e5 18,77-78
+  s_fd22a96a4b1f9b::t_6929a18a3b0810 93-97
+backend/internal/schema/loader.go
+  s_d5fb0c96b5a5ae::t_9b084cef3002e5 7,15,99,612-619,622,624-635,638,640-644,649,652-654,660-666,669-672,675-686,688-694,697,700-702,711,716,930-932,1024,1026,1028-1030,1032
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3117326adf42f555fd4015fd9b7bc441358fbe35",
+  "prompts": {},
+  "sessions": {
+    "s_d5fb0c96b5a5ae": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb1a5bf4-0348-4090-a6f7-bae50e7e0e1a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    },
+    "s_fd22a96a4b1f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd7b6852-8e67-4a5a-a974-d302cc2caf8b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
