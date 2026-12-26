@@ -1,7 +1,5 @@
-'use client'
-
-import { ChaosTester } from '@/components/playground/ChaosTester'
+import { ChaosTool } from '@/components/playground/ChaosTool'
 
 export default function ChaosPage() {
-  return <ChaosTester />
+  return <ChaosTool />
 }

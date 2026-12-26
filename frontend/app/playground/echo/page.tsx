@@ -1,7 +1,5 @@
-'use client'
-
-import { EchoTester } from '@/components/playground/EchoTester'
+import { EchoTool } from '@/components/playground/EchoTool'
 
 export default function EchoPage() {
-  return <EchoTester />
+  return <EchoTool />
 }

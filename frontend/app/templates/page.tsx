@@ -1,19 +1,17 @@
 import type { Metadata } from 'next'
-import { ExploreTemplatesClient } from './ExploreTemplatesClient'
+import { Page } from '@/components/Page'
+import { Menu } from '@/components/bistro/Menu'
+import { groups } from '@/lib/menu'
+
+const title = 'The menu: 100 free mock API resources | LeMock'
+const description = 'Users, orders, movies, flights and 96 more. Search every mock resource LeMock serves, plus templates other developers have shared.'
 
 export const metadata: Metadata = {
-  title: 'Explore Templates | LeMock — Free Mock API',
-  description:
-    'Browse 100+ official schemas and community templates. Call any endpoint and get realistic fake data instantly — no setup required.',
-  openGraph: {
-    title: 'Explore Templates | LeMock',
-    description: 'Browse 100+ official schemas and community templates. Free mock API for developers.',
-    url: 'https://www.lemock.dev/templates',
-    siteName: 'LeMock',
-    type: 'website',
-  },
+  title,
+  description,
+  openGraph: { title, description, url: 'https://www.lemock.dev/templates', siteName: 'LeMock', type: 'website' },
 }
 
-export default function Page() {
-  return <ExploreTemplatesClient />
+export default function CatalogPage() {
+  return <Page><Menu groups={groups} /></Page>
 }

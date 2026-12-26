@@ -1,24 +1,19 @@
 import type { Metadata } from 'next'
-import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from 'next/font/google'
+import { Bricolage_Grotesque, Spline_Sans_Mono } from 'next/font/google'
 import './globals.css'
 import { DataflareAnalytics } from '@/components/DataflareAnalytics'
 import { AuthProvider } from '@/components/AuthProvider'
 
-const display = Space_Grotesk({
+// Drawn after Antique Olive, the lettering of French shopfronts.
+const text = Bricolage_Grotesque({
   subsets: ['latin'],
-  variable: '--font-space',
+  axes: ['opsz', 'wdth'],
+  variable: '--font-text',
 })
 
-const body = IBM_Plex_Sans({
+const code = Spline_Sans_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-plex',
-})
-
-const mono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-plex-mono',
+  variable: '--font-code',
 })
 
 export const metadata: Metadata = {
@@ -34,8 +29,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${display.variable} ${body.variable} ${mono.variable} font-sans antialiased`}>
+    <html lang="en" className={`${text.variable} ${code.variable}`} suppressHydrationWarning>
+      <body className="font-sans antialiased">
         <AuthProvider>
           {children}
         </AuthProvider>

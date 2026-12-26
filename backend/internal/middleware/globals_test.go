@@ -57,8 +57,8 @@ func TestFlakyMiddleware(t *testing.T) {
 		expectFails bool
 	}{
 		{"No rate parameter", "", false},
-		{"Success rate 1.0", "1.0", false},
-		{"Success rate 0.0", "0.0", true},
+		{"Failure rate 1.0", "1.0", true},
+		{"Failure rate 0.0", "0.0", false},
 		{"Invalid rate", "invalid", false},
 	}
 
@@ -87,12 +87,23 @@ func TestFlakyMiddleware(t *testing.T) {
 				if _, ok := response["error"]; !ok {
 					t.Error("Expected error field in response")
 				}
-			} else if tt.rate == "1.0" {
-				if w.Code != http.StatusOK {
-					t.Errorf("Expected status 200 for rate 1.0, got %d", w.Code)
-				}
+			} else if w.Code != http.StatusOK {
+				t.Errorf("Expected status 200 for rate %q, got %d", tt.rate, w.Code)
 			}
 		})
+	}
+
+	failures := 0
+	handler := FlakyMiddleware(http.NotFoundHandler())
+	for range 2000 {
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, httptest.NewRequest("GET", "/?flakyRate=0.2", nil))
+		if w.Code == http.StatusServiceUnavailable {
+			failures++
+		}
+	}
+	if failures < 300 || failures > 500 { // 400 expected; the bounds are 5 sigma away
+		t.Errorf("flakyRate=0.2 failed %d of 2000 requests", failures)
 	}
 }
 

@@ -1,37 +1,43 @@
 import Link from 'next/link'
+import { Icon } from './bistro/Icon'
+import type { IconName } from '@/lib/icons'
+
+const COLUMNS: { title: string; links: [string, string, IconName][] }[] = [
+  {
+    title: 'Use LeMock',
+    links: [['The menu', '/templates', 'menu'], ['Playground', '/playground', 'cloche'], ['Docs', '/docs', 'docs'], ['Sitemap', '/sitemap.html', 'map'], ['GitHub', 'https://github.com/0xdps/api-mockly', 'github']],
+  },
+  {
+    title: 'Also by 0xdps',
+    links: [['Pinboard GPT', 'https://pinboard-gpt.dps.codes/', 'pin'], ['DevUtil', 'https://devutil.dps.codes/', 'spanner'], ['PingPong', 'https://www.pingpong.codes/', 'paddle'], ['Fake Stack', 'https://fake-stack.readthedocs.io/', 'stack']],
+  },
+]
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-wire bg-carbon">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 text-sm sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr]">
-        <div className="space-y-2 text-slate-400">
-          <p className="font-display text-lg text-white">LeMock</p>
-          <p>Schema-driven mock APIs for prototyping, tests, and demos.</p>
-          <p>
-            Built by{' '}
-            <a href="https://dps.codes" target="_blank" rel="noopener noreferrer" className="text-electric hover:underline">
-              0xdps
-            </a>
+    <footer className="border-t-[3px] border-ink bg-ink text-white">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[1.6fr_1fr_1fr]">
+        <div>
+          <p className="text-3xl font-extrabold tracking-tight">LeMock</p>
+          <p className="mt-2 max-w-xs">A free mock API for prototypes, tests and demos.</p>
+          <p className="mt-2">
+            Built by <a href="https://dps.codes" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-mock decoration-[3px] underline-offset-4">0xdps</a>
           </p>
         </div>
-        <div>
-          <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500">Use LeMock</h2>
-          <ul className="mt-3 space-y-2">
-            <li><Link href="/templates" className="text-slate-300 hover:text-white">Catalog</Link></li>
-            <li><Link href="/playground" className="text-slate-300 hover:text-white">Utilities</Link></li>
-            <li><Link href="/docs" className="text-slate-300 hover:text-white">Docs</Link></li>
-            <li><a href="https://github.com/0xdps/api-mockly" target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-white">GitHub</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500">Also by 0xdps</h2>
-          <ul className="mt-3 space-y-2">
-            <li><a href="https://pinboard-gpt.dps.codes/" className="text-slate-300 hover:text-white">Pinboard GPT</a></li>
-            <li><a href="https://devutil.dps.codes/" className="text-slate-300 hover:text-white">DevUtil</a></li>
-            <li><a href="https://www.pingpong.codes/" className="text-slate-300 hover:text-white">PingPong</a></li>
-            <li><a href="https://fake-stack.readthedocs.io/" className="text-slate-300 hover:text-white">Fake Stack</a></li>
-          </ul>
-        </div>
+        {COLUMNS.map(({ title, links }) => (
+          <div key={title}>
+            <h2 className="text-lg tracking-tight">{title}</h2>
+            <ul className="mt-3 space-y-2">
+              {links.map(([label, href, icon]) => (
+                <li key={href}>
+                  {href.startsWith('/')
+                    ? <Link href={href} className="flex w-fit items-center gap-2.5 underline-offset-4 hover:underline"><Icon name={icon} />{label}</Link>
+                    : <a href={href} className="flex w-fit items-center gap-2.5 underline-offset-4 hover:underline"><Icon name={icon} />{label}</a>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </footer>
   )

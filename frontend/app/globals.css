@@ -1,94 +1,97 @@
 @import "tailwindcss";
 
+/* Two inks on pale paper: navy for everything, coral for what is mocked. */
 @theme {
-  --color-carbon: #0b1014;
-  --color-panel: #121a20;
-  --color-wire: #2a3943;
-  --color-signal: #4fd1c5;
-  --color-electric: #79a8ff;
-  --color-action: #2e5fd4;
-  --color-warm: #ffb86b;
-  --color-ink: #e7eef2;
+  --color-paper: #fff6f2;
+  --color-panel: #ffffff;
+  --color-ticket: #d5f2e3;
+  --color-ink: #17107a;
+  --color-soft: #443d9c;
+  --color-mock: #ff5a43;
+  --color-ok: #0b7a53;
+  --color-fail: #c22f1a;
 
-  --color-primary-50: #eef3ff;
-  --color-primary-100: #d9e4ff;
-  --color-primary-400: #79a8ff;
-  --color-primary-500: #2e5fd4;
-  --color-primary-600: #2451c2;
-  --color-primary-700: #1b3e96;
-
-  --color-slate-950: #070b0e;
-  --color-slate-900: #0b1014;
-  --color-slate-800: #121a20;
-  --color-slate-700: #1c2830;
-  --color-slate-600: #2a3943;
-  --color-slate-500: #7d909c;
-  --color-slate-400: #a8bac4;
-  --color-slate-300: #d5e0e6;
-  --color-slate-200: #e7eef2;
-  --color-slate-100: #f4f7f8;
-
-  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-
-  --shadow-premium: none;
-  --glass-bg: #121a20;
-  --glass-border: #2a3943;
-  --glass-blur: none;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
 }
 
 :root {
-  --foreground-rgb: 231, 238, 242;
-  --background-rgb: 11, 16, 20;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-rgb));
-  font-feature-settings: "ss01" on, "cv11" on;
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2 {
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.042em;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  code,
+  pre {
+    font-family: var(--font-mono);
+  }
+
+  /* The waiter's glove for anything you can press, his pencil for anything you can write in. */
+  html {
+    cursor: url("/cursors/arrow.svg") 4 3, default;
+  }
+
+  p,
+  dd,
+  td,
+  pre,
+  textarea {
+    cursor: text;
+  }
+
+  a,
+  button,
+  summary,
+  label:has(input),
+  [role="option"],
+  input[type="range"] {
+    cursor: url("/cursors/hand.svg") 12 3, pointer;
+  }
+
+  input:not([type="range"]) {
+    cursor: url("/cursors/pencil.svg") 3 29, text;
+  }
+
+  :disabled {
+    cursor: not-allowed;
+  }
+
+  textarea,
+  input {
+    caret-color: var(--color-mock);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  ::placeholder {
+    color: var(--color-soft);
+    opacity: 0.8;
+  }
 }
 
 ::selection {
-  background: #2e5fd4;
-  color: #f4f7f8;
-}
-
-:focus-visible {
-  outline: 2px solid #79a8ff;
-  outline-offset: 2px;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #0b1014;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #2a3943;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #3d5160;
-}
-
-pre {
-  background: #070b0e;
-  border: 1px solid #2a3943;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  overflow-x: auto;
-}
-
-code {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
+  background: var(--color-mock);
+  color: var(--color-ink);
 }
 
 .skip-link {
@@ -96,106 +99,219 @@ code {
   left: 1rem;
   top: -4rem;
   z-index: 80;
-  border-radius: 0.375rem;
-  background: #e7eef2;
-  color: #0b1014;
+  background: var(--color-ink);
+  color: #ffffff;
   padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .skip-link:focus {
   top: 0.75rem;
 }
 
-@keyframes flow-dash {
-  to {
-    stroke-dashoffset: -28;
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 9999px;
+  padding: 0.625rem 1.5rem;
+  background: var(--color-mock);
+  color: var(--color-ink);
+  font-weight: 700;
+  transition: rotate 0.15s ease, translate 0.15s ease;
+
+  &:hover:not(:disabled) {
+    rotate: -2deg;
+  }
+
+  &:active:not(:disabled) {
+    translate: 0 2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
   }
 }
 
-@keyframes packet-x {
-  0% {
-    transform: translateX(0);
-    opacity: 0;
+@utility input {
+  border: 0;
+  border-bottom: 3px solid var(--color-ink);
+  background: linear-gradient(var(--color-mock), var(--color-mock)) no-repeat 0 100% / 0 4px;
+  padding: 0.25rem 0.5rem;
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  min-height: 2.375rem;
+  border-radius: 0;
+  transition: background-size 0.3s ease-out, background-color 0.15s ease;
+
+  &:hover {
+    background-color: rgb(255 255 255 / 0.45);
   }
-  14% {
-    opacity: 1;
-  }
-  86% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(var(--travel, 88px));
-    opacity: 0;
+
+  /* Focus turns the line white and underlines it in pen, from left to right. */
+  &:focus-visible,
+  &:focus-within,
+  &[aria-expanded="true"] {
+    outline: none;
+    background-color: var(--color-panel);
+    background-size: 100% 4px;
   }
 }
 
-@keyframes packet-y {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  14% {
-    opacity: 1;
-  }
-  86% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(var(--travel, 72px));
-    opacity: 0;
+@utility link {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-mock);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration-color: var(--color-ink);
   }
 }
 
-@keyframes node-breathe {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 1;
-  }
+.gingham {
+  --check: rgb(255 90 67 / 0.3);
+  background:
+    repeating-linear-gradient(90deg, var(--check) 0 28px, transparent 28px 56px),
+    repeating-linear-gradient(0deg, var(--check) 0 28px, transparent 28px 56px),
+    #ffffff;
 }
 
-@keyframes value-in {
+/* The waiter. He only moves when there is an order. */
+.waiter g {
+  transform-box: view-box;
+}
+
+.waiter-leg-front { transform-origin: 288px 472px; }
+.waiter-leg-back { transform-origin: 360px 470px; }
+.waiter-head { transform-origin: 310px 250px; transform: rotate(-4deg); }
+.waiter-pupils { transition: transform 0.3s ease; }
+
+.waiter-walking .waiter-leg-front { animation: waiter-stride 0.36s ease-in-out infinite alternate; }
+.waiter-walking .waiter-leg-back { animation: waiter-stride 0.36s ease-in-out infinite alternate-reverse; }
+.waiter-walking .waiter-body { animation: waiter-bob 0.18s ease-in-out infinite alternate; }
+
+@keyframes waiter-stride {
+  from { transform: rotate(16deg); }
+  to { transform: rotate(-34deg); }
+}
+
+@keyframes waiter-bob {
+  to { transform: translateY(-9px); }
+}
+
+.waiter-cloche {
+  transform-origin: 178px 325px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.2s ease 0.15s;
+}
+
+.waiter-steam { transition: opacity 0.2s ease; }
+.waiter-dish { opacity: 0; transition: opacity 0.1s ease; }
+.waiter-served .waiter-cloche { transform: translate(24px, -150px) rotate(38deg); opacity: 0; }
+.waiter-served .waiter-steam { opacity: 0; }
+.waiter-served .waiter-dish { opacity: 1; }
+.waiter-served .waiter-pupils { transform: translateY(-14px); }
+
+/* A pen stroke that draws itself. The path needs pathLength="1". */
+.pen {
+  fill: none;
+  stroke: var(--color-mock);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: pen-draw 0.35s ease-out both;
+}
+
+@keyframes pen-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* A dropdown, unfolding like a slip of paper. */
+.slip {
+  transform-origin: 50% 0;
+  animation: slip 0.18s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.slip-up {
+  transform-origin: 50% 100%;
+}
+
+@keyframes slip {
   from {
     opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: scaleY(0.6) rotate(-1deg);
   }
 }
 
-.motion-flow {
-  stroke-dasharray: 4 7;
-  animation: flow-dash 1.35s linear infinite;
+/* The words on the ticket: a quick pencil squiggle shows what you are about to choose. */
+.word:hover {
+  text-decoration: underline wavy var(--color-mock) 2px;
+  text-underline-offset: 5px;
 }
 
-.motion-packet {
-  animation: packet-x 1.8s ease-in-out infinite;
+/* Ruled paper for longer writing. The lines match leading-6 and scroll with the text. */
+.ruled {
+  background: repeating-linear-gradient(transparent 0 calc(1.5rem - 1px), rgb(23 16 122 / 0.14) calc(1.5rem - 1px) 1.5rem) local 0 1rem, var(--color-panel);
 }
 
-.motion-packet-y {
-  animation: packet-y 1.8s ease-in-out infinite;
+.bare-number {
+  appearance: textfield;
 }
 
-.motion-breathe {
-  animation: node-breathe 2.4s ease-in-out infinite;
+.bare-number::-webkit-inner-spin-button,
+.bare-number::-webkit-outer-spin-button,
+input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
 }
 
-.motion-value {
-  animation: value-in 0.45s ease both;
+/* The delay slider: a snail on a dotted trail. */
+.snail {
+  appearance: none;
+  height: 3rem;
+  background: radial-gradient(circle, var(--color-ink) 2px, transparent 2.5px) 0 50% / 14px 14px repeat-x;
+}
+
+.snail::-webkit-slider-thumb {
+  appearance: none;
+  width: 52px;
+  height: 40px;
+  background: url("/cursors/snail.svg") center / contain no-repeat;
+}
+
+.snail::-moz-range-thumb {
+  width: 52px;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  background: url("/cursors/snail.svg") center / contain no-repeat;
+}
+
+/* Something that has just arrived. */
+.arrive {
+  animation: arrive 0.4s ease both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .motion-flow,
-  .motion-packet,
-  .motion-packet-y,
-  .motion-breathe,
-  .motion-value {
+  .pen,
+  .slip,
+  .arrive,
+  .waiter-walking [class^="waiter-"] {
     animation: none;
+  }
+
+  .waiter *,
+  .input,
+  .btn {
+    transition: none;
   }
 }

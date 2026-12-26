@@ -1,7 +1,5 @@
-'use client'
-
-import { StatusCodeGenerator } from '@/components/playground/StatusCodeGenerator'
+import { StatusTool } from '@/components/playground/StatusTool'
 
 export default function StatusPage() {
-  return <StatusCodeGenerator />
+  return <StatusTool />
 }

@@ -1,7 +1,5 @@
-'use client'
-
-import { DelayTester } from '@/components/playground/DelayTester'
+import { DelayTool } from '@/components/playground/DelayTool'
 
 export default function DelayPage() {
-  return <DelayTester />
+  return <DelayTool />
 }

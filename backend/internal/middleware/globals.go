@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	mathrand "math/rand/v2"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -56,13 +57,8 @@ func FlakyMiddleware(next http.Handler) http.Handler {
 					rate = 1
 				}
 
-				// Generate random number between 0 and 1
-				b := make([]byte, 8)
-				rand.Read(b)
-				randomValue := float64(uint64(b[0])%100) / 100.0
-
-				// If random value exceeds the success rate, fail the request
-				if randomValue > rate {
+				// Float64 is below 1, so a rate of 1 always fails and 0 never does.
+				if mathrand.Float64() < rate {
 					w.Header().Set("Content-Type", "application/json")
 					w.WriteHeader(http.StatusServiceUnavailable)
 					json.NewEncoder(w).Encode(map[string]interface{}{

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getPublicTemplate } from '@/lib/lemock-api'
+import { Page } from '@/components/Page'
 import { TemplateDetailClient } from './TemplateDetailClient'
 
 export async function generateMetadata({
@@ -30,11 +31,11 @@ export async function generateMetadata({
   }
 }
 
-export default async function Page({
+export default async function TemplatePage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  return <TemplateDetailClient id={id} />
+  return <Page><TemplateDetailClient id={id} /></Page>
 }
