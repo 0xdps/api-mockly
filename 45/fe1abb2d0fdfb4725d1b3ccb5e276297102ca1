@@ -1,0 +1,206 @@
+frontend/public/cursors/arrow.svg
+  s_d5fb0c96b5a5ae::t_1c9905986bcd3d 1
+frontend/README.md
+  s_d5fb0c96b5a5ae::t_91937299e93467 3,54-62,65
+  s_d5fb0c96b5a5ae::t_d108c59c895b4f 66
+frontend/app/resources/[resource]/page.tsx
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 1-3,5-7,9,11,13-14,17-19,21-22,24-28,32-37,39-48,50-52,54-55,57-60
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 4,8,53,56
+frontend/public/cursors/hand.svg
+  s_d5fb0c96b5a5ae::t_1c9905986bcd3d 1
+frontend/components/playground/MiddlewareTool.tsx
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 5-6,21
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 20
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1-4,7-19,22-25
+frontend/components/bistro/ui.tsx
+  s_d5fb0c96b5a5ae::t_38a453b988ff71 1-3,6-23,25,27-28,30-35,37,39,41,43-51,53,55-97,100-119
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 4-5,26,29,36,38,40,42,52,54,98-99
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 24
+frontend/app/login/page.tsx
+  s_d5fb0c96b5a5ae::t_75c115ccc48b83 5-8,12,14,16,18-20,26-34,40-44,47
+frontend/components/playground/StatusTool.tsx
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 5,10,20-21,41,51,55
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 4,7,43,52
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1-3,6,8-9,11-19,22-40,42,44-50,53-54,56-62
+frontend/public/cursors/snail.svg
+  s_d5fb0c96b5a5ae::t_1c9905986bcd3d 1
+frontend/lib/order.test.mjs
+  s_d5fb0c96b5a5ae::t_f730e36884d225 1-35
+frontend/app/page.tsx
+  s_d5fb0c96b5a5ae::t_e79f686c82bbc2 4-5
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 2,7,11-25,27-33,35,37-39,41-46,50-52
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 3,6,34,40
+frontend/app/dashboard/templates/[id]/page.tsx
+  s_d5fb0c96b5a5ae::t_a69e4e266ff439 9,75,82,93
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 10,73-74
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 3-6,8,11-12,14,18-20,23-26,29-37,39-48,50-54,58-60,63,65,67-72,76,78,80-81,83,87-92,96
+frontend/components/playground/DelayTool.tsx
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1-3,5-38,40,42-43,45,48-57
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 41
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 4,39,44,46-47
+frontend/components/home/Comic.tsx
+  s_d5fb0c96b5a5ae::t_449edc17c55526 1,9
+  s_d5fb0c96b5a5ae::t_fedd0d18a6bfe5 12-26,33-47,49
+  s_d5fb0c96b5a5ae::t_e79f686c82bbc2 2-8,10-11,27-32,48,50-65
+frontend/lib/menu.ts
+  s_d5fb0c96b5a5ae::t_449edc17c55526 1-30
+frontend/components/HeaderAuth.tsx
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 9,14
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 5,12-13
+frontend/components/home/Service.tsx
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 4,52-53,55-57,59,66
+  s_d5fb0c96b5a5ae::t_9e0e388e99f1d8 11,17,19,54
+  s_d5fb0c96b5a5ae::t_e79f686c82bbc2 1-2,12-16,18,20-22,27-29,31,34,36-37,39-42,68,72-76,78-98
+  s_d5fb0c96b5a5ae::t_449edc17c55526 3,5-10,23-26,30,32-33,35,38,43-51,58,60-65,67,69-71,77
+frontend/components/bistro/OrderTicket.tsx
+  s_d5fb0c96b5a5ae::t_38a453b988ff71 1-5,9,11-12,17-79,81,83,85-87,89-90,93-96,101,109-115,121-126,130-134,136-140,142-147,149-160,162-163,165-169
+  s_d5fb0c96b5a5ae::t_449edc17c55526 141
+  s_d5fb0c96b5a5ae::t_6f201380f68cf5 98
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 7,80,84,88,91,97,116-117,127,135,161,164
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 6,8,10,13-16,82,92,99-100,102-108,118-120,128-129,148
+frontend/components/bistro/useWaiter.ts
+  s_d5fb0c96b5a5ae::t_38a453b988ff71 1-84
+frontend/app/dashboard/templates/page.tsx
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 4,7-8,13-14,17-18,21-29,33-37,41-43,45-53,56-60
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 6,39,54-55
+frontend/app/docs/page.tsx
+  s_d5fb0c96b5a5ae::t_75c115ccc48b83 3,5-7,9,13,16,37,39,41,43,48,50-51,53,55-58,67,71-84,86-87,90-138,140-221,223,225-258,260-283,286
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 4,8,23-36,42,85,88-89,259
+frontend/app/playground/[resource]/page.tsx
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 1-8
+frontend/components/playground/ToolIntro.tsx
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1-4,6-7,9-18,21-31
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 5,8,19-20
+frontend/app/dashboard/page.tsx
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 6,31,39,55
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 4,7-10,14-16,20-21,24,26-30,33,35-38,40-54,56-59,61
+frontend/components/bistro/Menu.tsx
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 8,10,35,38,41-42,63,115,134
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 1-7,11-34,37,39-40,43-62,64-67,70-80,88-114,116-133,135-139
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 9,36,68-69,81-87
+frontend/app/playground/layout.tsx
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1-2,4-10
+frontend/app/sitemap.html/page.tsx
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 1,4,6,10,16,20-23,25-28,30-32,35
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 3,5,13-15,24,29
+frontend/app/sitemap.xml/route.ts
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 2
+frontend/lib/order.ts
+  s_d5fb0c96b5a5ae::t_f730e36884d225 1-79
+frontend/components/bistro/Waiter.tsx
+  s_d5fb0c96b5a5ae::t_38a453b988ff71 1-165
+frontend/components/playground/ChaosTool.tsx
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1-3,6,8-60,62-64,68,72-73,76-79,90-94,97-100
+  s_d5fb0c96b5a5ae::t_75c115ccc48b83 61
+  s_d5fb0c96b5a5ae::t_a69e4e266ff439 80-82,96
+  s_d5fb0c96b5a5ae::t_61551f5c88db3c 83-89,95
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 4,7,66-67,70-71
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 5,65,69,74-75
+frontend/app/templates/[id]/page.tsx
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 3,34,40
+frontend/components/Page.tsx
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 1-13
+frontend/app/templates/[id]/TemplateDetailClient.tsx
+  s_d5fb0c96b5a5ae::t_a69e4e266ff439 7,52,72
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 5-6,8-10,13-18,21-31,36-37,39,43-44,47-51,53-58,60-71,73-78
+frontend/app/playground/echo/page.tsx
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1,4
+frontend/app/playground/delay/page.tsx
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1,4
+frontend/app/layout.tsx
+  s_d5fb0c96b5a5ae::t_c84295957b1669 33
+  s_d5fb0c96b5a5ae::t_e9994b99f2e6bc 7-8,10-11,16,32
+  s_d5fb0c96b5a5ae::t_fedd0d18a6bfe5 2,14
+frontend/app/globals.css
+  s_d5fb0c96b5a5ae::t_e9994b99f2e6bc 7,12,14-15,174-207,210-218,220-221,224-229,305
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 113-115
+  s_d5fb0c96b5a5ae::t_fedd0d18a6bfe5 131
+  s_d5fb0c96b5a5ae::t_c84295957b1669 11,13,208-209
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 46-49,51-57,59-80,140,147-149,151-158,230-242,245,249-261,264-267,270-274,277-281,284-290,306,313
+  s_d5fb0c96b5a5ae::t_f730e36884d225 3,5-6,8-10,19,22-26,28-34,36-39,41-44,86-89,92-94,102-103,105,112,116-122,124-125,127-129,132-133,137-139,142-143,145,162-170,292-301,307-308,311-312,314-316
+  s_d5fb0c96b5a5ae::t_56db51878a0510 81-84
+  s_d5fb0c96b5a5ae::t_26d7e9033bdf17 141,146
+  s_d5fb0c96b5a5ae::t_fd76b0ee55196b 144
+  s_d5fb0c96b5a5ae::t_c1359d6e7dc4cd 219,222
+  s_d5fb0c96b5a5ae::t_956713b5b75bcb 223,291
+frontend/components/Header.tsx
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 15,17,21-30,32,34-37,40,42-43,45,47-48,58-59,61
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 7,11-14,31,33,49,52-53,60
+  s_d5fb0c96b5a5ae::t_91937299e93467 54
+frontend/app/dashboard/api-keys/page.tsx
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 3,7-8,11,13-17,23-30,32-33,36-39,41,43-44,46,48-59,62-64,67-72,75-76,78-82,84-85,88-93,95,97-100,102-112
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 5,86
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 6,83,87,94,101
+frontend/app/dashboard/templates/new/NewTemplate.tsx
+  s_d5fb0c96b5a5ae::t_a69e4e266ff439 7,66,73
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 8-9,60,63,65,68
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 1-6,10-59,61-62,64,67,69-72,74-76
+frontend/components/bistro/Table.tsx
+  s_d5fb0c96b5a5ae::t_75c115ccc48b83 12,17,55,62
+  s_d5fb0c96b5a5ae::t_fd76b0ee55196b 67
+  s_d5fb0c96b5a5ae::t_38a453b988ff71 1-11,13-16,18-41,43-54,56-61,63-66,68-86
+  s_d5fb0c96b5a5ae::t_449edc17c55526 42
+frontend/components/bistro/Icon.tsx
+  s_d5fb0c96b5a5ae::t_5e51f024e78645 1-13
+frontend/app/llms.txt/route.ts
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 129
+frontend/app/auth/callback/page.tsx
+  s_d5fb0c96b5a5ae::t_75c115ccc48b83 3-5,7-17,19-21,25,31,37,39,42,44,46-49,54
+frontend/components/bistro/SchemaEditor.tsx
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 35-38,42,44-45,47,49
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 1-2,4-34,39-41,43,48,50-56
+  s_d5fb0c96b5a5ae::t_a69e4e266ff439 3,46
+frontend/app/playground/middleware/page.tsx
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1-2,5
+frontend/public/cursors/pencil.svg
+  s_d5fb0c96b5a5ae::t_1c9905986bcd3d 1
+frontend/app/dashboard/layout.tsx
+  s_d5fb0c96b5a5ae::t_2b9e1caf51571e 36
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 7,11,31,33
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 4-5,8-9,19,23-30,32,34-35,37,39-42
+frontend/components/bistro/Select.tsx
+  s_d5fb0c96b5a5ae::t_6f201380f68cf5 32-34
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 1-31,35-172
+frontend/components/Footer.tsx
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 6-7,9-11,13-14,18-19,21-25,27-30,32-33,36-40
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 2-5,8,12,31,34-35
+frontend/app/playground/status/page.tsx
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1,4
+frontend/app/not-found.tsx
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 1-2,4-14,16-21
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 3,15
+frontend/lib/icons.ts
+  s_d5fb0c96b5a5ae::t_5e51f024e78645 1-79
+frontend/components/bistro/Recipe.tsx
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 3-15,17-37,39-44
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 38
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 1-2,16
+frontend/app/templates/page.tsx
+  s_d5fb0c96b5a5ae::t_b6efcb2daea819 2-7,10-12,15-16
+frontend/components/bistro/fields.tsx
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 1-99
+frontend/app/playground/chaos/page.tsx
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1,4
+frontend/components/playground/EchoTool.tsx
+  s_d5fb0c96b5a5ae::t_7c736e5f75ea84 4,63
+  s_d5fb0c96b5a5ae::t_8db5c7dd4a1994 1-3,6-60,64-67,69-80,82-88
+  s_d5fb0c96b5a5ae::t_6d3fccadab8c0a 5,61-62,68,81
+frontend/app/dashboard/templates/new/page.tsx
+  s_d5fb0c96b5a5ae::t_7bb4f3b170acea 1-2,5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "45fe1abb2d0fdfb4725d1b3ccb5e276297102ca1",
+  "prompts": {},
+  "sessions": {
+    "s_d5fb0c96b5a5ae": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb1a5bf4-0348-4090-a6f7-bae50e7e0e1a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
