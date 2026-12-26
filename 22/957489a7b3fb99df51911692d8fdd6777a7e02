@@ -1,0 +1,21 @@
+backend/cmd/worker/main.go
+  s_fd22a96a4b1f9b::t_3b2af2f84c6505 8,52-64
+backend/worker/worker.test.mjs
+  s_fd22a96a4b1f9b::t_3b2af2f84c6505 66,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "22957489a7b3fb99df51911692d8fdd6777a7e02",
+  "prompts": {},
+  "sessions": {
+    "s_fd22a96a4b1f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cd7b6852-8e67-4a5a-a974-d302cc2caf8b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Devendra Pratap <dps.manit@gmail.com>"
+    }
+  }
+}
